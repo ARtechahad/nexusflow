@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  ArrowRight,
   ChevronDown,
   Code2,
   Facebook,
@@ -67,7 +68,7 @@ export const AlmNexusLogo: React.FC<{ isDark: boolean }> = ({ isDark }) => {
 
   if (imgFailed) {
     return (
-      <span className="inline-flex items-center gap-2 font-semibold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap">
+      <span className="inline-flex items-center gap-2 font-semibold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0">
         ALM Nexus
       </span>
     );
@@ -75,7 +76,7 @@ export const AlmNexusLogo: React.FC<{ isDark: boolean }> = ({ isDark }) => {
 
   return (
     <span
-      className={`inline-flex items-center rounded-[6px] transition-colors ${
+      className={`inline-flex items-center rounded-[6px] transition-colors shrink-0 ${
         isDark ? 'bg-white px-2 py-1' : 'bg-transparent'
       }`}
     >
@@ -172,8 +173,9 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-[#F8FAFC]/90 dark:bg-[#0B0F17]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-white/[0.08] bg-[#F8FAFC]/85 dark:bg-[#0B0F17]/80 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          {/* Left: Brand Logo */}
           <StudioLink
             href="/"
             onNavigate={handleNavClick}
@@ -183,6 +185,7 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
             <AlmNexusLogo isDark={isDark} />
           </StudioLink>
 
+          {/* Center: Single-line airy links */}
           <nav
             aria-label="Primary"
             className="hidden lg:flex items-center gap-4 xl:gap-6 text-[13px] xl:text-[14px] font-medium"
@@ -217,10 +220,10 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
                       aria-expanded={servicesDropdownOpen}
                       aria-haspopup="true"
                       aria-label="Toggle Services submenu"
-                      className="p-1 rounded-[4px] text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white cursor-pointer"
+                      className="p-1 rounded-[4px] text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white cursor-pointer shrink-0"
                     >
                       <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform ${
+                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
                           servicesDropdownOpen ? 'rotate-180' : ''
                         }`}
                         strokeWidth={2}
@@ -229,20 +232,20 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
                     </button>
 
                     {servicesDropdownOpen && (
-                      <div className="absolute left-0 top-full pt-2 w-80 z-50">
-                        <div className="p-2 rounded-[10px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827]/95 backdrop-blur-xl shadow-xl space-y-1">
+                      <div className="absolute left-0 top-full pt-2.5 w-80 z-50">
+                        <div className="p-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-2xl shadow-2xl space-y-1">
                           <StudioLink
                             href="/services"
                             onNavigate={handleNavClick}
-                            className={`block px-3 py-2 rounded-[6px] text-xs font-mono uppercase tracking-wider transition-colors ${
+                            className={`block px-3 py-2 rounded-lg text-xs font-mono uppercase tracking-wider transition-colors ${
                               currentPath === '/services'
-                                ? 'bg-blue-50 dark:bg-blue-950/40 text-[var(--accent)] dark:text-blue-400'
-                                : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/70'
+                                ? 'bg-blue-50 dark:bg-blue-950/50 text-[var(--accent)] dark:text-blue-400'
+                                : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5'
                             }`}
                           >
                             All Engineering Services →
                           </StudioLink>
-                          <div className="border-t border-slate-200 dark:border-slate-800 my-1" />
+                          <div className="border-t border-slate-200 dark:border-white/10 my-1" />
                           {SERVICE_SUBNAV_ITEMS.map((sub) => {
                             const isSubActive = currentPath === sub.href;
                             return (
@@ -251,10 +254,10 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
                                 href={sub.href}
                                 onNavigate={handleNavClick}
                                 aria-current={isSubActive ? 'page' : undefined}
-                                className={`block px-3 py-2 rounded-[6px] transition-colors ${
+                                className={`block px-3 py-2 rounded-lg transition-colors ${
                                   isSubActive
-                                    ? 'bg-blue-50 dark:bg-blue-950/40 text-[var(--accent)] dark:text-blue-400'
-                                    : 'hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-900 dark:text-slate-100'
+                                    ? 'bg-blue-50 dark:bg-blue-950/50 text-[var(--accent)] dark:text-blue-400'
+                                    : 'hover:bg-slate-50 dark:hover:bg-white/5 text-slate-900 dark:text-slate-100'
                                 }`}
                               >
                                 <div className="text-sm font-semibold">{sub.label}</div>
@@ -264,17 +267,17 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
                               </StudioLink>
                             );
                           })}
-                          <div className="border-t border-slate-200 dark:border-slate-800 my-1" />
+                          <div className="border-t border-slate-200 dark:border-white/10 my-1" />
                           <StudioLink
                             href="/tools/web-data-engine"
                             onNavigate={handleNavClick}
                             aria-current={
                               currentPath === '/tools/web-data-engine' ? 'page' : undefined
                             }
-                            className={`block px-3 py-2 rounded-[6px] transition-colors ${
+                            className={`block px-3 py-2 rounded-lg transition-colors ${
                               currentPath === '/tools/web-data-engine'
-                                ? 'bg-blue-50 dark:bg-blue-950/40 text-[var(--accent)] dark:text-blue-400'
-                                : 'hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-900 dark:text-slate-100'
+                                ? 'bg-blue-50 dark:bg-blue-950/50 text-[var(--accent)] dark:text-blue-400'
+                                : 'hover:bg-slate-50 dark:hover:bg-white/5 text-slate-900 dark:text-slate-100'
                             }`}
                           >
                             <div className="text-sm font-semibold">
@@ -311,12 +314,13 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
             })}
           </nav>
 
+          {/* Right: Theme Switch + High-Contrast Pill CTA + Mobile Trigger */}
           <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={onToggleTheme}
               aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-              className="inline-flex items-center justify-center w-9 h-9 rounded-[6px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-slate-300 dark:hover:border-white/25 transition-colors cursor-pointer shrink-0"
             >
               {isDark ? (
                 <Sun className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
@@ -328,9 +332,10 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
             <StudioLink
               href="/contact"
               onNavigate={handleNavClick}
-              className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-[6px] text-[13px] font-medium bg-[var(--accent)] hover:bg-[#1D4ED8] text-white transition-colors whitespace-nowrap shrink-0 shadow-xs"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-[#0B0F17] transition-colors whitespace-nowrap shrink-0 shadow-xs"
             >
-              Start a Project
+              <span>Get in Touch</span>
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
             </StudioLink>
 
             <button
@@ -339,7 +344,7 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-drawer"
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-[6px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] text-slate-700 dark:text-slate-200 cursor-pointer"
+              className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] text-slate-700 dark:text-slate-200 cursor-pointer shrink-0"
             >
               {mobileMenuOpen ? (
                 <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
@@ -354,7 +359,7 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
           <nav
             id="mobile-nav-drawer"
             aria-label="Mobile navigation"
-            className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-[#F8FAFC] dark:bg-[#0B0F17] px-4 py-4 space-y-1 max-h-[82vh] overflow-y-auto"
+            className="lg:hidden border-t border-slate-200 dark:border-white/10 bg-[#F8FAFC] dark:bg-[#0B0F17] px-4 py-4 space-y-1 max-h-[82vh] overflow-y-auto"
           >
             {HEADER_NAV_ITEMS.map((item) => {
               const isActive =
@@ -365,9 +370,9 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
                     href={item.href}
                     onNavigate={handleNavClick}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`block px-3 py-2.5 rounded-[6px] text-base font-medium ${
+                    className={`block px-3 py-2.5 rounded-lg text-base font-medium ${
                       isActive
-                        ? 'bg-white dark:bg-[#111827] text-[#0F172A] dark:text-white border border-slate-200 dark:border-slate-800'
+                        ? 'bg-white dark:bg-[#111827] text-[#0F172A] dark:text-white border border-slate-200 dark:border-white/10'
                         : 'text-slate-700 dark:text-slate-300'
                     }`}
                   >
@@ -381,9 +386,9 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
                           href={sub.href}
                           onNavigate={handleNavClick}
                           aria-current={currentPath === sub.href ? 'page' : undefined}
-                          className={`block px-3 py-1.5 rounded-[6px] text-sm ${
+                          className={`block px-3 py-1.5 rounded-lg text-sm ${
                             currentPath === sub.href
-                              ? 'bg-white dark:bg-[#111827] text-[var(--accent)] dark:text-blue-400 font-medium border border-slate-200 dark:border-slate-800'
+                              ? 'bg-white dark:bg-[#111827] text-[var(--accent)] dark:text-blue-400 font-medium border border-slate-200 dark:border-white/10'
                               : 'text-slate-600 dark:text-slate-400'
                           }`}
                         >
@@ -396,9 +401,9 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
                         aria-current={
                           currentPath === '/tools/web-data-engine' ? 'page' : undefined
                         }
-                        className={`block px-3 py-1.5 rounded-[6px] text-sm ${
+                        className={`block px-3 py-1.5 rounded-lg text-sm ${
                           currentPath === '/tools/web-data-engine'
-                            ? 'bg-white dark:bg-[#111827] text-[var(--accent)] dark:text-blue-400 font-medium border border-slate-200 dark:border-slate-800'
+                            ? 'bg-white dark:bg-[#111827] text-[var(--accent)] dark:text-blue-400 font-medium border border-slate-200 dark:border-white/10'
                             : 'text-slate-600 dark:text-slate-400'
                         }`}
                       >
@@ -413,9 +418,10 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
               <StudioLink
                 href="/contact"
                 onNavigate={handleNavClick}
-                className="flex items-center justify-center w-full px-4 py-2.5 rounded-[6px] text-sm font-medium bg-[var(--accent)] hover:bg-[#1D4ED8] text-white"
+                className="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-full text-sm font-semibold bg-slate-900 dark:bg-white text-white dark:text-[#0B0F17]"
               >
-                Start a Project
+                <span>Get in Touch</span>
+                <ArrowRight className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
               </StudioLink>
             </div>
           </nav>
@@ -426,10 +432,10 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
         {children}
       </main>
 
-      <footer className="border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#090D16]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-            <div className="lg:col-span-4 space-y-4">
+      <footer className="border-t border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#080B12]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-12">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-slate-200 dark:border-white/[0.07]">
+            <div className="space-y-2 max-w-md">
               <StudioLink
                 href="/"
                 onNavigate={handleNavClick}
@@ -438,226 +444,241 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
               >
                 <AlmNexusLogo isDark={isDark} />
               </StudioLink>
-              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400 max-w-sm">
-                {STUDIO_BRAND.oneLineSummary} We ship AI systems, SaaS platforms, mobile apps, and verified data infrastructure with full source ownership.
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                {STUDIO_BRAND.oneLineSummary} Production AI, web platforms, mobile apps, and verified data pipelines delivered with full code ownership.
               </p>
-              <div className="space-y-1 text-sm">
-                <a
-                  href={`mailto:${STUDIO_BRAND.emailPrimary}`}
-                  className="font-mono text-slate-900 dark:text-slate-100 hover:text-[var(--accent)] dark:hover:text-blue-400 transition-colors"
-                >
-                  {STUDIO_BRAND.emailPrimary}
-                </a>
-              </div>
-
-              <div className="flex items-center gap-2.5 pt-1">
-                {SOCIAL_CHANNELS.map((channel) => (
-                  <a
-                    key={channel.name}
-                    href={channel.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={channel.name}
-                    title={channel.name}
-                    className="inline-flex items-center justify-center w-9 h-9 rounded-[6px] border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#111827] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
-                  >
-                    {renderSocialIcon(channel.name)}
-                  </a>
-                ))}
-              </div>
             </div>
 
-            <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-8 text-sm">
-              <div className="space-y-3">
-                <div className="font-semibold text-slate-900 dark:text-slate-100">
-                  Services
-                </div>
-                <ul className="space-y-2.5 text-slate-600 dark:text-slate-400">
-                  <li>
-                    <StudioLink
-                      href="/services/ai-automation"
-                      onNavigate={handleNavClick}
-                      className="hover:text-slate-900 dark:hover:text-white transition-colors"
-                    >
-                      AI Agents &amp; Automation
-                    </StudioLink>
-                  </li>
-                  <li>
-                    <StudioLink
-                      href="/services/web-development"
-                      onNavigate={handleNavClick}
-                      className="hover:text-slate-900 dark:hover:text-white transition-colors"
-                    >
-                      Web &amp; SaaS Platforms
-                    </StudioLink>
-                  </li>
-                  <li>
-                    <StudioLink
-                      href="/services/app-development"
-                      onNavigate={handleNavClick}
-                      className="hover:text-slate-900 dark:hover:text-white transition-colors"
-                    >
-                      Mobile Apps (iOS &amp; Android)
-                    </StudioLink>
-                  </li>
-                  <li>
-                    <StudioLink
-                      href="/services/data-intelligence"
-                      onNavigate={handleNavClick}
-                      className="hover:text-slate-900 dark:hover:text-white transition-colors"
-                    >
-                      Data &amp; Lead Pipelines
-                    </StudioLink>
-                  </li>
-                  <li>
-                    <StudioLink
-                      href="/services/cybersecurity"
-                      onNavigate={handleNavClick}
-                      className="hover:text-slate-900 dark:hover:text-white transition-colors"
-                    >
-                      Cybersecurity &amp; Audits
-                    </StudioLink>
-                  </li>
-                  <li>
-                    <StudioLink
-                      href="/services#games"
-                      onNavigate={handleNavClick}
-                      className="hover:text-slate-900 dark:hover:text-white transition-colors"
-                    >
-                      Game Development
-                    </StudioLink>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="space-y-3">
-                <div className="font-semibold text-slate-900 dark:text-slate-100">
-                  Products &amp; Tools
-                </div>
-                <ul className="space-y-2.5 text-slate-600 dark:text-slate-400">
-                  <li>
-                    <StudioLink
-                      href="/products"
-                      onNavigate={handleNavClick}
-                      className="hover:text-slate-900 dark:hover:text-white transition-colors"
-                    >
-                      NexusFlow Platform
-                    </StudioLink>
-                  </li>
-                  <li>
-                    <StudioLink
-                      href="/tools/web-data-engine"
-                      onNavigate={handleNavClick}
-                      className="hover:text-slate-900 dark:hover:text-white transition-colors"
-                    >
-                      Free Web Scraper Tool
-                    </StudioLink>
-                  </li>
-                  <li>
-                    <StudioLink
-                      href="/#tech-stack"
-                      onNavigate={handleNavClick}
-                      className="hover:text-slate-900 dark:hover:text-white transition-colors"
-                    >
-                      Tech Stack
-                    </StudioLink>
-                  </li>
-                  <li>
-                    <StudioLink
-                      href="/services"
-                      onNavigate={handleNavClick}
-                      className="hover:text-slate-900 dark:hover:text-white transition-colors"
-                    >
-                      All Services Overview
-                    </StudioLink>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="space-y-3">
-                <div className="font-semibold text-slate-900 dark:text-slate-100">
-                  Company
-                </div>
-                <ul className="space-y-2.5 text-slate-600 dark:text-slate-400">
-                  <li>
-                    <StudioLink
-                      href="/about"
-                      onNavigate={handleNavClick}
-                      className="hover:text-slate-900 dark:hover:text-white transition-colors"
-                    >
-                      About
-                    </StudioLink>
-                  </li>
-                  <li>
-                    <StudioLink
-                      href="/work"
-                      onNavigate={handleNavClick}
-                      className="hover:text-slate-900 dark:hover:text-white transition-colors"
-                    >
-                      Case Studies
-                    </StudioLink>
-                  </li>
-                  <li>
-                    <StudioLink
-                      href="/#insights"
-                      onNavigate={handleNavClick}
-                      className="hover:text-slate-900 dark:hover:text-white transition-colors"
-                    >
-                      Insights
-                    </StudioLink>
-                  </li>
-                  <li>
-                    <StudioLink
-                      href="/#pricing"
-                      onNavigate={handleNavClick}
-                      className="hover:text-slate-900 dark:hover:text-white transition-colors"
-                    >
-                      Pricing
-                    </StudioLink>
-                  </li>
-                  <li>
-                    <StudioLink
-                      href="/contact"
-                      onNavigate={handleNavClick}
-                      className="hover:text-slate-900 dark:hover:text-white transition-colors"
-                    >
-                      Start a Project
-                    </StudioLink>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="space-y-3">
-                <div className="font-semibold text-slate-900 dark:text-slate-100">
-                  Legal
-                </div>
-                <ul className="space-y-2.5 text-slate-600 dark:text-slate-400">
-                  <li>
-                    <StudioLink
-                      href="/privacy"
-                      onNavigate={handleNavClick}
-                      className="hover:text-slate-900 dark:hover:text-white transition-colors"
-                    >
-                      Privacy Policy
-                    </StudioLink>
-                  </li>
-                  <li>
-                    <StudioLink
-                      href="/terms"
-                      onNavigate={handleNavClick}
-                      className="hover:text-slate-900 dark:hover:text-white transition-colors"
-                    >
-                      Terms of Service
-                    </StudioLink>
-                  </li>
-                </ul>
-              </div>
+            <div className="flex flex-col sm:items-end gap-1.5 text-sm">
+              <a
+                href={`mailto:${STUDIO_BRAND.emailPrimary}`}
+                className="font-mono font-medium text-slate-900 dark:text-white hover:text-[var(--accent)] dark:hover:text-blue-400 transition-colors"
+              >
+                {STUDIO_BRAND.emailPrimary}
+              </a>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                {STUDIO_BRAND.locationRemote}
+              </span>
             </div>
           </div>
 
-          <div className="pt-6 border-t border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
+          {/* Structured 5-Column Footer */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 text-sm">
+            {/* Column 1: Services */}
+            <div className="space-y-3">
+              <div className="font-semibold text-slate-900 dark:text-slate-100">
+                Services
+              </div>
+              <ul className="space-y-2.5 text-slate-600 dark:text-slate-400">
+                <li>
+                  <StudioLink
+                    href="/services/ai-automation"
+                    onNavigate={handleNavClick}
+                    className="hover:text-slate-900 dark:hover:text-white transition-colors"
+                  >
+                    AI Agents &amp; Automation
+                  </StudioLink>
+                </li>
+                <li>
+                  <StudioLink
+                    href="/services/web-development"
+                    onNavigate={handleNavClick}
+                    className="hover:text-slate-900 dark:hover:text-white transition-colors"
+                  >
+                    Web &amp; SaaS Platforms
+                  </StudioLink>
+                </li>
+                <li>
+                  <StudioLink
+                    href="/services/app-development"
+                    onNavigate={handleNavClick}
+                    className="hover:text-slate-900 dark:hover:text-white transition-colors"
+                  >
+                    Mobile Apps
+                  </StudioLink>
+                </li>
+                <li>
+                  <StudioLink
+                    href="/services/data-intelligence"
+                    onNavigate={handleNavClick}
+                    className="hover:text-slate-900 dark:hover:text-white transition-colors"
+                  >
+                    Data &amp; Lead Pipelines
+                  </StudioLink>
+                </li>
+                <li>
+                  <StudioLink
+                    href="/services/cybersecurity"
+                    onNavigate={handleNavClick}
+                    className="hover:text-slate-900 dark:hover:text-white transition-colors"
+                  >
+                    Cybersecurity &amp; Audits
+                  </StudioLink>
+                </li>
+                <li>
+                  <StudioLink
+                    href="/services#games"
+                    onNavigate={handleNavClick}
+                    className="hover:text-slate-900 dark:hover:text-white transition-colors"
+                  >
+                    Game Development
+                  </StudioLink>
+                </li>
+              </ul>
+            </div>
+
+            {/* Column 2: Products & Tools */}
+            <div className="space-y-3">
+              <div className="font-semibold text-slate-900 dark:text-slate-100">
+                Products &amp; Tools
+              </div>
+              <ul className="space-y-2.5 text-slate-600 dark:text-slate-400">
+                <li>
+                  <StudioLink
+                    href="/products"
+                    onNavigate={handleNavClick}
+                    className="hover:text-slate-900 dark:hover:text-white transition-colors"
+                  >
+                    NexusFlow Platform
+                  </StudioLink>
+                </li>
+                <li>
+                  <StudioLink
+                    href="/tools/web-data-engine"
+                    onNavigate={handleNavClick}
+                    className="hover:text-slate-900 dark:hover:text-white transition-colors"
+                  >
+                    Free Web Scraper Tool
+                  </StudioLink>
+                </li>
+                <li>
+                  <StudioLink
+                    href="/#tech-stack"
+                    onNavigate={handleNavClick}
+                    className="hover:text-slate-900 dark:hover:text-white transition-colors"
+                  >
+                    Tech Stack
+                  </StudioLink>
+                </li>
+                <li>
+                  <StudioLink
+                    href="/services"
+                    onNavigate={handleNavClick}
+                    className="hover:text-slate-900 dark:hover:text-white transition-colors"
+                  >
+                    All Blueprints
+                  </StudioLink>
+                </li>
+              </ul>
+            </div>
+
+            {/* Column 3: Company */}
+            <div className="space-y-3">
+              <div className="font-semibold text-slate-900 dark:text-slate-100">
+                Company
+              </div>
+              <ul className="space-y-2.5 text-slate-600 dark:text-slate-400">
+                <li>
+                  <StudioLink
+                    href="/about"
+                    onNavigate={handleNavClick}
+                    className="hover:text-slate-900 dark:hover:text-white transition-colors"
+                  >
+                    About
+                  </StudioLink>
+                </li>
+                <li>
+                  <StudioLink
+                    href="/work"
+                    onNavigate={handleNavClick}
+                    className="hover:text-slate-900 dark:hover:text-white transition-colors"
+                  >
+                    Case Studies
+                  </StudioLink>
+                </li>
+                <li>
+                  <StudioLink
+                    href="/#insights"
+                    onNavigate={handleNavClick}
+                    className="hover:text-slate-900 dark:hover:text-white transition-colors"
+                  >
+                    Insights
+                  </StudioLink>
+                </li>
+                <li>
+                  <StudioLink
+                    href="/#pricing"
+                    onNavigate={handleNavClick}
+                    className="hover:text-slate-900 dark:hover:text-white transition-colors"
+                  >
+                    Pricing
+                  </StudioLink>
+                </li>
+                <li>
+                  <StudioLink
+                    href="/contact"
+                    onNavigate={handleNavClick}
+                    className="hover:text-slate-900 dark:hover:text-white transition-colors"
+                  >
+                    Start a Project
+                  </StudioLink>
+                </li>
+              </ul>
+            </div>
+
+            {/* Column 4: Legal */}
+            <div className="space-y-3">
+              <div className="font-semibold text-slate-900 dark:text-slate-100">
+                Legal
+              </div>
+              <ul className="space-y-2.5 text-slate-600 dark:text-slate-400">
+                <li>
+                  <StudioLink
+                    href="/privacy"
+                    onNavigate={handleNavClick}
+                    className="hover:text-slate-900 dark:hover:text-white transition-colors"
+                  >
+                    Privacy Policy
+                  </StudioLink>
+                </li>
+                <li>
+                  <StudioLink
+                    href="/terms"
+                    onNavigate={handleNavClick}
+                    className="hover:text-slate-900 dark:hover:text-white transition-colors"
+                  >
+                    Terms of Service
+                  </StudioLink>
+                </li>
+              </ul>
+            </div>
+
+            {/* Column 5: Socials */}
+            <div className="space-y-3 col-span-2 sm:col-span-1">
+              <div className="font-semibold text-slate-900 dark:text-slate-100">
+                Socials
+              </div>
+              <ul className="space-y-2.5 text-slate-600 dark:text-slate-400">
+                {SOCIAL_CHANNELS.map((channel) => (
+                  <li key={channel.name}>
+                    <a
+                      href={channel.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 hover:text-slate-900 dark:hover:text-white transition-colors"
+                    >
+                      {renderSocialIcon(channel.name)}
+                      <span>{channel.name}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="pt-6 border-t border-slate-200 dark:border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
             <p>&copy; {new Date().getFullYear()} {STUDIO_BRAND.name}. All rights reserved.</p>
-            <p>{STUDIO_BRAND.locationRemote}</p>
+            <p className="font-mono">{STUDIO_BRAND.domain}</p>
           </div>
         </div>
       </footer>

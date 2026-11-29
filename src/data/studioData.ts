@@ -221,12 +221,49 @@ export const HEADER_NAV_ITEMS: HeaderNavItem[] = [
   { label: 'Pricing', href: '/#pricing' }
 ];
 
-export const HERO_ROTATING_WORDS = [
-  'Startups',
-  'SaaS Founders',
-  'Agencies',
-  'Enterprises'
-] as const;
+export interface HeroPillarCard {
+  id: string;
+  headlineWord: string;
+  cardTitle: string;
+  subtitle: string;
+  href: string;
+  icon: AgencyServiceIconKey;
+}
+
+export const HERO_PILLAR_CARDS: HeroPillarCard[] = [
+  {
+    id: 'ai-automation',
+    headlineWord: 'AI Automation',
+    cardTitle: 'AI Automation',
+    subtitle: 'Workflows, agentic systems & LLM integration',
+    href: '/services/ai-automation',
+    icon: 'bot'
+  },
+  {
+    id: 'saas-platforms',
+    headlineWord: 'SaaS Platforms',
+    cardTitle: 'SaaS & Web Apps',
+    subtitle: 'Full-stack platforms, MVPs & cloud infra',
+    href: '/services/web-development',
+    icon: 'globe'
+  },
+  {
+    id: 'data-pipelines',
+    headlineWord: 'Data Pipelines',
+    cardTitle: 'Data & Scraping',
+    subtitle: 'Python pipelines & verified B2B datasets',
+    href: '/services/data-intelligence',
+    icon: 'database'
+  },
+  {
+    id: 'cybersecurity',
+    headlineWord: 'Cybersecurity',
+    cardTitle: 'Cybersecurity',
+    subtitle: 'Penetration testing, audits & hardening',
+    href: '/services/cybersecurity',
+    icon: 'shield'
+  }
+];
 
 export type AgencyServiceIconKey =
   | 'bot'
@@ -316,8 +353,8 @@ export const HOMEPAGE_STATS: HomepageStatItem[] = [
     displayValue: '50+',
     targetNumber: 50,
     suffix: '+',
-    label: 'Production Builds',
-    detail: 'Web platforms, mobile apps, AI agents & data tools'
+    label: 'Systems Shipped',
+    detail: 'Web platforms, mobile apps, AI agents & data pipelines'
   },
   {
     id: 'uptime-sla',
@@ -325,25 +362,24 @@ export const HOMEPAGE_STATS: HomepageStatItem[] = [
     targetNumber: 99.9,
     decimals: 1,
     suffix: '%',
-    label: 'Uptime Architecture',
+    label: 'Uptime SLA',
     detail: 'Automated CI/CD, health probes & cloud failover'
   },
   {
-    id: 'monitoring-coverage',
-    displayValue: '24/7',
-    targetNumber: 24,
-    separator: '/',
-    secondaryNumber: 7,
-    label: 'Pipeline Monitoring',
-    detail: 'Continuous scraper queues, webhooks & alerting'
+    id: 'records-processed',
+    displayValue: '2M+',
+    targetNumber: 2,
+    suffix: 'M+',
+    label: 'Records Processed',
+    detail: 'Deduplicated & SMTP-verified B2B intelligence runs'
   },
   {
     id: 'code-ownership',
     displayValue: '100%',
     targetNumber: 100,
     suffix: '%',
-    label: 'IP & Code Ownership',
-    detail: 'Direct Git repository transfer with zero lock-in'
+    label: 'Code Ownership',
+    detail: 'Complete Git repository transfer with zero lock-in'
   }
 ];
 
@@ -511,26 +547,26 @@ export const HOMEPAGE_PROCESS_STEPS: HomepageProcessStep[] = [
   {
     number: '01',
     title: 'Discovery',
-    summary: 'Audit workflows, define schema boundaries, and align on architecture before code.',
-    deliverable: 'Technical spec & milestone map'
+    summary: 'Audit existing workflows, bottlenecks, and compliance needs before writing code.',
+    deliverable: 'Technical brief & scope map'
   },
   {
     number: '02',
-    title: 'Design',
-    summary: 'Prototype core user flows, API contracts, and tenant permissions with zero guesswork.',
-    deliverable: 'UI wireframes & data contract'
+    title: 'Architecture',
+    summary: 'Define database schemas, API contracts, UI wireframes, and cloud boundaries.',
+    deliverable: 'System blueprint & data model'
   },
   {
     number: '03',
-    title: 'Build',
-    summary: 'Weekly staging releases you can open and test directly, backed by automated checks.',
+    title: 'Build & QA',
+    summary: 'Weekly clickable staging releases verified by automated tests and security checks.',
     deliverable: 'Interactive staging builds'
   },
   {
     number: '04',
-    title: 'Launch',
-    summary: 'Deploy to your cloud, harden endpoints, and transfer full Git repo & code ownership.',
-    deliverable: 'Full Git repo, docs & IP handoff'
+    title: 'Launch & Handover',
+    summary: 'Deploy directly to your infrastructure and transfer full Git repository & code ownership.',
+    deliverable: '100% Git repo, docs & IP handoff'
   }
 ];
 
