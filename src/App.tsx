@@ -43,7 +43,7 @@ import { NOINDEX_APP_PREFIXES, STUDIO_BRAND } from './data/studioData';
 import { DocsView } from './components/DocsView';
 import { GlobalCommandPalette } from './components/GlobalCommandPalette';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { X } from 'lucide-react';
+import { OpslyLogo, applyOpslyBrowserMeta } from './components/opsly/OpslyLogo';
 
 const AppContent: React.FC = () => {
   const {
@@ -94,9 +94,21 @@ const AppContent: React.FC = () => {
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, [isCommandPaletteOpen, setIsCommandPaletteOpen]);
 
+  const resolveRedirectedPath = (raw: string): string => {
+    const normalized = normalizePathname(raw);
+    if (normalized === '/nexusflow' || normalized.startsWith('/nexusflow/')) {
+      return '/opsly';
+    }
+    return normalized;
+  };
+
   const [currentPath, setCurrentPath] = useState<string>(() => {
     if (typeof window !== 'undefined') {
-      return normalizePathname(window.location.pathname);
+      const target = resolveRedirectedPath(window.location.pathname);
+      if (target !== normalizePathname(window.location.pathname)) {
+        window.history.replaceState({}, '', target);
+      }
+      return target;
     }
     return '/';
   });
@@ -104,7 +116,12 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const checkPath = () => {
-      setCurrentPath(normalizePathname(window.location.pathname));
+      const rawNorm = normalizePathname(window.location.pathname);
+      const target = resolveRedirectedPath(window.location.pathname);
+      if (target !== rawNorm) {
+        window.history.replaceState({}, '', target);
+      }
+      setCurrentPath(target);
     };
     window.addEventListener('popstate', checkPath);
     if (window.location.hash) {
@@ -120,8 +137,9 @@ const AppContent: React.FC = () => {
   const navigateTo = (href: string) => {
     if (typeof window === 'undefined') return;
     const [rawPath, hashPart] = href.split('#');
-    const nextPath = normalizePathname(rawPath || '/');
-    window.history.pushState({}, '', href);
+    const nextPath = resolveRedirectedPath(rawPath || '/');
+    const finalHref = hashPart ? `${nextPath}#${hashPart}` : nextPath;
+    window.history.pushState({}, '', finalHref);
     setCurrentPath(nextPath);
 
     if (hashPart) {
@@ -158,7 +176,21 @@ const AppContent: React.FC = () => {
       }
       robotsMeta.setAttribute('content', 'noindex, nofollow');
     }
-  }, [currentUser, inviteToken, isNoIndexRoute]);
+
+    if (currentUser || inviteToken || isNoIndexRoute) {
+      applyOpslyBrowserMeta('Opsly');
+    }
+  }, [
+    currentUser,
+    inviteToken,
+    isNoIndexRoute,
+    tenants.length,
+    currentTenant,
+    companyRole,
+    departments.length,
+    selectedDepartmentId,
+    currentPath
+  ]);
 
   const isDocsRoute = currentPath === '/docs' || currentPath.startsWith('/docs/');
 
@@ -188,30 +220,18 @@ const AppContent: React.FC = () => {
     if (isNoIndexRoute) {
       const authMode: 'signin' | 'signup' = currentPath === '/signup' ? 'signup' : 'signin';
       return (
-        <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 flex flex-col items-center justify-center p-4 font-sans">
-          <div className="w-full max-w-md space-y-4">
-            <div className="flex items-center justify-between">
-              <a
-                href="/"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateTo('/');
-                }}
-                className="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white underline underline-offset-4"
-              >
-                Back to {STUDIO_BRAND.name}
-              </a>
-            </div>
-            <RoleLoginView
-              initialMode={authMode}
-              onSuccess={() => {
-                setAuthModalState({ open: false, mode: 'signin' });
-              }}
-            />
-          </div>
+        <>
+          <RoleLoginView
+            initialMode={authMode}
+            backLabel="Back to Opsly"
+            onBack={() => navigateTo('/opsly')}
+            onSuccess={() => {
+              setAuthModalState({ open: false, mode: 'signin' });
+            }}
+          />
           <AuthModal />
           <ToastNotification toasts={toasts} onDismiss={dismissToast} />
-        </div>
+        </>
       );
     }
 
@@ -227,23 +247,18 @@ const AppContent: React.FC = () => {
 
         {authModalState.open && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto"
-            onClick={() => setAuthModalState((prev) => ({ ...prev, open: false }))}
+            className="fixed inset-0 z-50 bg-[#0B0F17] overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Opsly Authentication"
           >
-            <div className="relative w-full max-w-md my-auto" onClick={(e) => e.stopPropagation()}>
-              <button
-                type="button"
-                onClick={() => setAuthModalState((prev) => ({ ...prev, open: false }))}
-                className="btn-tactile-secondary absolute top-3 right-3 z-20 p-1.5 rounded-lg cursor-pointer"
-                aria-label="Close Authentication Modal"
-              >
-                <X className="w-4 h-4" />
-              </button>
-              <RoleLoginView
-                initialMode={authModalState.mode}
-                onSuccess={() => setAuthModalState((prev) => ({ ...prev, open: false }))}
-              />
-            </div>
+            <RoleLoginView
+              initialMode={authModalState.mode}
+              backLabel={currentPath === '/opsly' ? 'Back to Opsly' : `Back to ${STUDIO_BRAND.name}`}
+              onBack={() => setAuthModalState((prev) => ({ ...prev, open: false }))}
+              onClose={() => setAuthModalState((prev) => ({ ...prev, open: false }))}
+              onSuccess={() => setAuthModalState((prev) => ({ ...prev, open: false }))}
+            />
           </div>
         )}
 
@@ -466,7 +481,7 @@ const AppContent: React.FC = () => {
         <footer className="border-t border-slate-200 dark:border-slate-800 bg-[#FFFFFF] dark:bg-[#111827] text-xs text-slate-600 dark:text-slate-400">
           <div className="max-w-[1440px] mx-auto py-3.5 px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-slate-950 dark:text-white">ClientOps</span>
+              <OpslyLogo variant="full" size="sm" tone="auto" />
               <span>&bull;</span>
               <span>{currentTenant.name}</span>
             </div>

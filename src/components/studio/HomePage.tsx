@@ -106,8 +106,7 @@ const AnimatedStatValue: React.FC<{
 };
 
 export const HomePage: React.FC<HomePageProps> = ({
-  onNavigate,
-  onOpenAuth
+  onNavigate
 }) => {
   const [activeCardIdx, setActiveCardIdx] = useState<number>(0);
   const [heroAutoPaused, setHeroAutoPaused] = useState<boolean>(false);
@@ -167,14 +166,6 @@ export const HomePage: React.FC<HomePageProps> = ({
       processObserver.disconnect();
     };
   }, []);
-
-  const handleLaunchApp = () => {
-    if (onOpenAuth) {
-      onOpenAuth('signup');
-    } else {
-      onNavigate('/signup');
-    }
-  };
 
   const activePillar = HERO_PILLAR_CARDS[activeCardIdx] || HERO_PILLAR_CARDS[0];
 
@@ -262,14 +253,15 @@ export const HomePage: React.FC<HomePageProps> = ({
               <ArrowRight className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
             </StudioLink>
 
-            <StudioLink
-              href="/products"
-              onNavigate={onNavigate}
+            <a
+              href="/opsly"
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap underline-offset-4 hover:underline"
             >
-              <span>Explore NexusFlow</span>
+              <span>Launch Opsly</span>
               <ArrowUpRight className="w-4 h-4 text-blue-400" strokeWidth={1.75} aria-hidden="true" />
-            </StudioLink>
+            </a>
           </div>
         </div>
 
@@ -512,10 +504,10 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* NEXUSFLOW FLAGSHIP SHOWCASE & FREE WEB SCRAPER TOOL CALLOUT */}
+      {/* OPSLY FLAGSHIP SHOWCASE & FREE WEB SCRAPER TOOL CALLOUT */}
       <section className="py-20 md:py-24 border-b border-slate-200 dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#0B0F17]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          {/* Interactive NexusFlow Flagship Showcase */}
+          {/* Interactive Opsly Flagship Showcase */}
           <div className="p-6 sm:p-10 rounded-2xl border border-slate-200 dark:border-white/[0.09] bg-white dark:bg-[#111827]/75 backdrop-blur-xl space-y-8 shadow-xs dark:shadow-none">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
               <div className="max-w-[68ch] space-y-3">
@@ -523,30 +515,31 @@ export const HomePage: React.FC<HomePageProps> = ({
                   Flagship product
                 </p>
                 <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight leading-[1.2] text-slate-900 dark:text-white">
-                  NexusFlow: multi-tenant operations platform for agencies and B2B teams
+                  Opsly: all-in-one company operations &amp; client workspace OS
                 </h2>
                 <p className="text-base leading-[1.6] text-slate-600 dark:text-slate-300">
-                  NexusFlow gives agencies one workspace for client portals, deal pipelines, and outbound email, with role-based access per department. It is built and run by ALM Nexus.
+                  Opsly gives agencies one standalone workspace OS for isolated client portals, connected email hubs, deal pipelines, and outbound sequences with role-based access per department. Built and operated by ALM Nexus.
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <a
+                  href="/opsly"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold bg-[var(--accent)] hover:bg-[#1D4ED8] text-white transition-colors whitespace-nowrap"
+                >
+                  <span>Launch Opsly</span>
+                  <ArrowUpRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                </a>
+
                 <StudioLink
                   href="/products"
                   onNavigate={onNavigate}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold bg-[var(--accent)] hover:bg-[#1D4ED8] text-white transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold border border-slate-300 dark:border-white/15 bg-white dark:bg-[#0B0F17] hover:bg-slate-50 dark:hover:bg-white/[0.06] text-slate-900 dark:text-slate-100 transition-colors whitespace-nowrap"
                 >
-                  <span>Explore NexusFlow</span>
-                  <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Overview</span>
                 </StudioLink>
-
-                <button
-                  type="button"
-                  onClick={handleLaunchApp}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold border border-slate-300 dark:border-white/15 bg-white dark:bg-[#0B0F17] hover:bg-slate-50 dark:hover:bg-white/[0.06] text-slate-900 dark:text-slate-100 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <span>Launch App</span>
-                </button>
               </div>
             </div>
 

@@ -534,13 +534,14 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
               </div>
               <ul className="space-y-2.5 text-slate-600 dark:text-slate-400">
                 <li>
-                  <StudioLink
-                    href="/products"
-                    onNavigate={handleNavClick}
+                  <a
+                    href="/opsly"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="hover:text-slate-900 dark:hover:text-white transition-colors"
                   >
-                    NexusFlow Platform
-                  </StudioLink>
+                    Opsly Workspace OS
+                  </a>
                 </li>
                 <li>
                   <StudioLink

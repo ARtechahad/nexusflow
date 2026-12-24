@@ -425,6 +425,7 @@ async function startServer() {
     '/services/data-intelligence',
     '/services/cybersecurity',
     '/products',
+    '/opsly',
     '/tools/web-data-engine',
     '/work',
     '/about',
@@ -432,6 +433,11 @@ async function startServer() {
     '/privacy',
     '/terms'
   ]);
+
+  // Legacy 301 redirect from /nexusflow -> /opsly
+  app.get(['/nexusflow', '/nexusflow/*'], (_req: Request, res: Response) => {
+    return res.redirect(301, '/opsly');
+  });
 
   const NOINDEX_PREFIXES = ['/docs', '/login', '/signup', '/app', '/workspace', '/portal'];
 
@@ -473,14 +479,31 @@ async function startServer() {
       return res.send(fs.readFileSync(filePath, 'utf8'));
     }
     const urls = Array.from(PUBLIC_ROUTE_SET)
-      .map(
-        (route) =>
-          `  <url>\n    <loc>https://almnexus.tech${route}</loc>\n    <lastmod>2026-11-25</lastmod>\n  </url>`
-      )
+      .map((route) => {
+        if (route === '/') {
+          return [
+            '  <url>',
+            `    <loc>https://almnexus.tech${route}</loc>`,
+            '    <lastmod>2026-12-03</lastmod>',
+            '    <image:image>',
+            '      <image:loc>https://almnexus.tech/favicon-96x96.png</image:loc>',
+            '      <image:title>ALM Nexus Favicon</image:title>',
+            '    </image:image>',
+            '    <image:image>',
+            '      <image:loc>https://almnexus.tech/apple-touch-icon.png</image:loc>',
+            '      <image:title>ALM Nexus Apple Touch Icon</image:title>',
+            '    </image:image>',
+            '  </url>'
+          ].join('\n');
+        }
+        return `  <url>\n    <loc>https://almnexus.tech${route}</loc>\n    <lastmod>2026-11-25</lastmod>\n  </url>`;
+      })
       .join('\n');
     return res
       .status(200)
-      .send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+      .send(
+        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls}\n</urlset>\n`
+      );
   });
 
   app.get('/robots.txt', (_req: Request, res: Response) => {
@@ -495,6 +518,14 @@ async function startServer() {
         [
           'User-agent: Googlebot',
           'Allow: /',
+          'Allow: /favicon-96x96.png',
+          'Allow: /apple-touch-icon.png',
+          '',
+          'User-agent: Googlebot-Image',
+          'Allow: /',
+          'Allow: /favicon-96x96.png',
+          'Allow: /apple-touch-icon.png',
+          'Allow: /og-banner.png',
           '',
           'User-agent: Bingbot',
           'Allow: /',
@@ -516,6 +547,8 @@ async function startServer() {
           '',
           'User-agent: *',
           'Allow: /',
+          'Allow: /favicon-96x96.png',
+          'Allow: /apple-touch-icon.png',
           'Disallow: /api/',
           'Disallow: /engine/',
           'Disallow: /docs',

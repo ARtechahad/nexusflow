@@ -322,7 +322,7 @@ export const GlobalCommandPalette: React.FC<GlobalCommandPaletteProps> = ({ isOp
             <span>ESC Close</span>
           </div>
           <span className="text-indigo-600 dark:text-indigo-400 font-bold">
-            ClientOps Command Palette
+            Opsly Command Palette
           </span>
         </div>
       </div>

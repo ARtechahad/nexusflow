@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { CompanyRole } from '../types';
-import { ThemeToggle } from './ThemeToggle';
+import { OpslyLogo } from './opsly/OpslyLogo';
 import {
   getDepartmentAllowedModules,
   hasModuleAccess,
@@ -217,24 +217,22 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, setMobileOpen }) =
       <aside
         id="app-left-sidebar"
         className={`fixed top-0 left-0 bottom-0 z-50 flex flex-col justify-between transition-all duration-200 ease-in-out border-r
-          ${mobileOpen ? 'translate-x-0 w-64' : '-translate-x-full lg:translate-x-0'}
+          ${mobileOpen ? 'translate-x-0 w-60' : '-translate-x-full lg:translate-x-0'}
           ${sidebarCollapsed ? 'lg:w-16' : 'lg:w-60'}
-          bg-[#FFFFFF] dark:bg-[#111827] border-slate-200 dark:border-slate-800 shadow-lg lg:shadow-none`}
+          bg-white dark:bg-[#0D111A] border-slate-200 dark:border-white/10 shadow-lg lg:shadow-none`}
       >
-        {/* Top: Company Identity & Collapse Control */}
-        <div className="border-b border-slate-200 dark:border-slate-800">
-          <div className={`h-16 px-3 flex items-center ${isCollapsedDesktop ? 'justify-center' : 'justify-between'}`}>
+        {/* Top: Opsly Logo & Company Identity */}
+        <div className="border-b border-slate-200 dark:border-white/10">
+          <div className={`h-14 px-3.5 flex items-center ${isCollapsedDesktop ? 'justify-center' : 'justify-between'}`}>
             {!isCollapsedDesktop && (
               <div
                 className="flex items-center gap-2.5 cursor-pointer min-w-0"
                 onClick={() => handleNavClick(isOwner ? 'overview' : 'departmental')}
               >
-                <div className="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                  <Layers className="w-4 h-4" />
-                </div>
+                <OpslyLogo variant="mark" size={30} />
                 <div className="min-w-0">
                   <span className="font-bold text-sm tracking-tight text-slate-950 dark:text-white truncate block leading-tight">
-                    {currentTenant?.name || 'ClientOps'}
+                    {currentTenant?.name || 'Opsly'}
                   </span>
                   <span className="text-[11px] text-slate-500 dark:text-slate-400 block truncate">
                     {activeDept?.name || 'Operations Workspace'}
@@ -277,44 +275,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, setMobileOpen }) =
               </div>
             )}
           </div>
-
-          {/* Active User Summary Card */}
-          {!isCollapsedDesktop ? (
-            <div className="px-3 pb-3">
-              <div
-                onClick={() => handleNavClick('profile')}
-                className="p-2 rounded-lg bg-[#F8FAFC] dark:bg-[#090D16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-500/40 transition-colors"
-                title={isOwner ? 'Open Account & Settings' : 'Open My Profile'}
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-7 h-7 rounded-md bg-slate-900 dark:bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
-                    {currentUser?.name ? currentUser.name[0].toUpperCase() : 'U'}
-                  </div>
-                  <div className="min-w-0">
-                    <span className="text-xs font-semibold text-slate-900 dark:text-white block truncate">
-                      {currentUser ? currentUser.name : 'Workspace Member'}
-                    </span>
-                    <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block truncate">
-                      {isOwner
-                        ? 'Company Owner'
-                        : currentTenant?.myDesignation || companyRoleLabels[effectiveCompanyRole]}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="pb-2.5 flex justify-center">
-              <button
-                type="button"
-                onClick={() => handleNavClick('profile')}
-                className="w-9 h-9 rounded-lg bg-[#F8FAFC] dark:bg-[#090D16] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-bold text-xs flex items-center justify-center cursor-pointer hover:border-indigo-400 transition"
-                title={`${currentUser?.name || 'Profile'} (${companyRoleLabels[effectiveCompanyRole]})`}
-              >
-                {currentUser?.name ? currentUser.name[0].toUpperCase() : 'U'}
-              </button>
-            </div>
-          )}
         </div>
 
         {/* Optional Quick Action (only shown when Deals Pipeline optional module is turned on) */}
@@ -367,27 +327,27 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, setMobileOpen }) =
                         isCollapsedDesktop ? 'justify-center px-0 py-2' : 'justify-between px-2.5 py-1.5'
                       } rounded-lg text-[13px] transition-colors cursor-pointer relative ${
                         isActive
-                          ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold border border-indigo-200/80 dark:border-indigo-500/30'
-                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/60 font-medium border border-transparent'
+                          ? 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-200 font-semibold border border-cyan-500/25'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.04] font-medium border border-transparent'
                       }`}
                     >
                       <div className={`flex items-center ${isCollapsedDesktop ? 'justify-center' : 'gap-2.5 min-w-0'}`}>
                         <Icon
                           className={`w-4 h-4 shrink-0 ${
-                            isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400'
+                            isActive ? 'text-cyan-600 dark:text-cyan-300' : 'text-slate-500 dark:text-slate-500'
                           }`}
                         />
                         {!isCollapsedDesktop && <span className="truncate">{item.label}</span>}
                       </div>
 
                       {!isCollapsedDesktop && item.dynamicCount !== undefined && (
-                        <span className="text-[11px] font-mono tabular-nums font-semibold text-indigo-600 dark:text-indigo-400 shrink-0">
+                        <span className="text-[11px] font-mono tabular-nums font-semibold text-cyan-600 dark:text-cyan-300 shrink-0">
                           {item.dynamicCount}
                         </span>
                       )}
 
                       {isCollapsedDesktop && item.dynamicCount !== undefined && (
-                        <span className="absolute top-1.5 right-2 w-1.5 h-1.5 rounded-full bg-indigo-600" />
+                        <span className="absolute top-1.5 right-2 w-1.5 h-1.5 rounded-full bg-cyan-400" />
                       )}
                     </button>
                   );
@@ -397,24 +357,45 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, setMobileOpen }) =
           })}
         </nav>
 
-        {/* Bottom Utility & Session Section */}
-        <div className="p-2.5 border-t border-slate-200 dark:border-slate-800 space-y-2 bg-[#F8FAFC] dark:bg-[#090D16]">
-          {!isCollapsedDesktop && (
-            <div className="p-1.5 rounded-lg bg-[#FFFFFF] dark:bg-[#111827] border border-slate-200 dark:border-slate-800">
-              <ThemeToggle variant="segmented" showLabels={true} className="w-full justify-between" />
-            </div>
-          )}
-
+        {/* Slim User Footer with Log Out */}
+        <div className="p-2.5 border-t border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#0B0F17]/60">
           {currentUser ? (
-            <button
-              type="button"
-              onClick={logout}
-              title={`Log Out (${currentUser.name})`}
-              className="btn-tactile-secondary w-full flex items-center justify-center gap-2 py-1.5 px-2.5 rounded-lg text-xs font-semibold hover:text-red-600 dark:hover:text-red-400 cursor-pointer whitespace-nowrap"
-            >
-              <LogOut className="w-3.5 h-3.5 shrink-0" />
-              {!isCollapsedDesktop && <span>Log Out</span>}
-            </button>
+            <div className={`flex items-center ${isCollapsedDesktop ? 'justify-center' : 'justify-between gap-2'}`}>
+              {!isCollapsedDesktop && (
+                <button
+                  type="button"
+                  onClick={() => handleNavClick('profile')}
+                  className="flex items-center gap-2 min-w-0 flex-1 p-1.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-white/[0.05] transition text-left cursor-pointer"
+                  title="Open Account & Settings"
+                >
+                  <div className="w-7 h-7 rounded-md bg-cyan-500/15 border border-cyan-500/30 text-cyan-700 dark:text-cyan-200 flex items-center justify-center font-mono font-bold text-xs shrink-0">
+                    {currentUser.name ? currentUser.name[0].toUpperCase() : 'U'}
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-xs font-semibold text-slate-900 dark:text-white block truncate">
+                      {currentUser.name}
+                    </span>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 block truncate">
+                      {isOwner
+                        ? 'Company Owner'
+                        : currentTenant?.myDesignation || companyRoleLabels[effectiveCompanyRole]}
+                    </span>
+                  </div>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={logout}
+                title={`Log Out (${currentUser.name})`}
+                aria-label="Log Out"
+                className={`${
+                  isCollapsedDesktop ? 'w-9 h-9 justify-center' : 'p-2'
+                } inline-flex items-center rounded-lg border border-transparent text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer shrink-0`}
+              >
+                <LogOut className="w-4 h-4 shrink-0" />
+              </button>
+            </div>
           ) : (
             <button
               type="button"

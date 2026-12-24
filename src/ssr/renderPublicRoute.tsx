@@ -1,6 +1,7 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { ROUTE_SEO, SITE_ORIGIN } from '../data/studioData';
+import { OPSLY_SEO } from '../data/opslyData';
 import { buildRouteJsonLdObjects } from '../data/seoSchema';
 import {
   isKnownPublicRoute,
@@ -21,18 +22,30 @@ function buildSeoHeadBlock(options: {
   description: string;
   canonical: string;
   robots: string;
+  siteName?: string;
+  imageAlt?: string;
+  faviconHref?: string;
+  faviconType?: string;
+  faviconSizes?: string;
 }): string {
   const title = escapeAttr(options.title);
   const description = escapeAttr(options.description);
   const canonical = escapeAttr(options.canonical);
   const robots = escapeAttr(options.robots);
+  const siteName = escapeAttr(options.siteName || 'ALM Nexus');
+  const imageAlt = escapeAttr(
+    options.imageAlt || 'ALM Nexus — AI, Web & Mobile Software Engineering Agency'
+  );
+  const faviconHref = escapeAttr(options.faviconHref || '/favicon-96x96.png');
+  const faviconType = escapeAttr(options.faviconType || 'image/png');
+  const sizesAttr = options.faviconSizes ? ` sizes="${escapeAttr(options.faviconSizes)}"` : '';
 
   return [
     `<title>${title}</title>`,
     `    <meta name="description" content="${description}" />`,
     `    <meta name="robots" content="${robots}" />`,
     `    <link rel="canonical" href="${canonical}" />`,
-    `    <meta property="og:site_name" content="ALM Nexus" />`,
+    `    <meta property="og:site_name" content="${siteName}" />`,
     `    <meta property="og:url" content="${canonical}" />`,
     `    <meta property="og:title" content="${title}" />`,
     `    <meta property="og:description" content="${description}" />`,
@@ -40,12 +53,15 @@ function buildSeoHeadBlock(options: {
     `    <meta property="og:image" content="${SITE_ORIGIN}/og-banner.png" />`,
     `    <meta property="og:image:width" content="1200" />`,
     `    <meta property="og:image:height" content="630" />`,
-    `    <meta property="og:image:alt" content="ALM Nexus — AI, Web &amp; Mobile Software Engineering Agency" />`,
+    `    <meta property="og:image:alt" content="${imageAlt}" />`,
     `    <meta name="twitter:card" content="summary_large_image" />`,
     `    <meta name="twitter:title" content="${title}" />`,
     `    <meta name="twitter:description" content="${description}" />`,
     `    <meta name="twitter:image" content="${SITE_ORIGIN}/og-banner.png" />`,
-    `    <meta name="twitter:image:alt" content="ALM Nexus — AI, Web &amp; Mobile Software Engineering Agency" />`
+    `    <meta name="twitter:image:alt" content="${imageAlt}" />`,
+    `    <link rel="icon" type="${faviconType}"${sizesAttr} href="${faviconHref}" />`,
+    `    <link rel="shortcut icon" href="${faviconHref}" />`,
+    `    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />`
   ].join('\n');
 }
 
@@ -54,6 +70,7 @@ export function renderPublicRouteHtml(
   rawPath: string
 ): { html: string; statusCode: number } {
   const normalized = normalizePathname(rawPath);
+  const isOpsly = normalized === '/opsly';
   const isKnown = isKnownPublicRoute(normalized);
   const statusCode = isKnown ? 200 : 404;
 
@@ -69,7 +86,12 @@ export function renderPublicRouteHtml(
     title: seo.title,
     description: seo.description,
     canonical: seo.canonical,
-    robots: isKnown ? 'index, follow' : 'noindex, nofollow'
+    robots: isKnown ? 'index, follow' : 'noindex, nofollow',
+    siteName: isOpsly ? OPSLY_SEO.siteName : 'ALM Nexus',
+    imageAlt: isOpsly ? OPSLY_SEO.imageAlt : undefined,
+    faviconHref: isOpsly ? OPSLY_SEO.favicon : '/favicon-96x96.png',
+    faviconType: isOpsly ? 'image/svg+xml' : 'image/png',
+    faviconSizes: isOpsly ? undefined : '96x96'
   });
 
   const jsonLdBlock = buildRouteJsonLdObjects(normalized, isKnown)
@@ -92,6 +114,12 @@ export function renderPublicRouteHtml(
     /<!--SEO_HEAD_START-->[\s\S]*?<!--SEO_HEAD_END-->/,
     headBlock
   );
+  if (isOpsly) {
+    html = html.replace(
+      /<meta\s+name="apple-mobile-web-app-title"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="apple-mobile-web-app-title" content="${OPSLY_SEO.siteName}" />`
+    );
+  }
   html = html.replace('<!--SEO_JSON_LD-->', jsonLdBlock);
   html = html.replace('<!--SSR_OUTLET-->', renderedMarkup);
 
@@ -101,10 +129,13 @@ export function renderPublicRouteHtml(
 export function renderNoIndexAppHtml(templateHtml: string, rawPath: string): string {
   const normalized = normalizePathname(rawPath);
   const headBlock = buildSeoHeadBlock({
-    title: 'Workspace | ALM Nexus',
-    description: 'NexusFlow workspace and client operations portal.',
+    title: 'Opsly',
+    description: 'Opsly workspace and client operations portal.',
     canonical: `${SITE_ORIGIN}${normalized}`,
-    robots: 'noindex, nofollow'
+    robots: 'noindex, nofollow',
+    siteName: OPSLY_SEO.siteName,
+    faviconHref: OPSLY_SEO.favicon,
+    faviconType: 'image/svg+xml'
   });
 
   let html = templateHtml.replace(

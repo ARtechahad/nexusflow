@@ -14,6 +14,7 @@ export const ALLOWED_INQUIRY_CATEGORIES = [
   'AI Bot / Model Fine-Tuning',
   'Data Scraping & Lead Gen',
   'Cybersecurity & Audit',
+  'Opsly SaaS',
   'NexusFlow SaaS'
 ] as const;
 

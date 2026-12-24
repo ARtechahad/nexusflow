@@ -12,6 +12,7 @@ import {
   SERVICE_STOREFRONT_CONFIGS,
   ServiceStorefrontRoute
 } from './serviceStorefrontData';
+import { buildOpslyJsonLdObjects } from './opslyData';
 
 const ORG_ID = `${SITE_ORIGIN}/#organization`;
 const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
@@ -178,6 +179,10 @@ const ROUTE_BREADCRUMBS: Partial<Record<PublicRoutePath, BreadcrumbNode[]>> = {
     { name: 'Home', item: `${SITE_ORIGIN}/` },
     { name: 'Products', item: `${SITE_ORIGIN}/products` }
   ],
+  '/opsly': [
+    { name: 'Home', item: `${SITE_ORIGIN}/` },
+    { name: 'Opsly', item: `${SITE_ORIGIN}/opsly` }
+  ],
   '/tools/web-data-engine': [
     { name: 'Home', item: `${SITE_ORIGIN}/` },
     {
@@ -256,7 +261,9 @@ export function buildRouteJsonLdObjects(
     schemas.push(buildOrganizationSchema());
   }
 
-  if (route === '/tools/web-data-engine') {
+  if (route === '/opsly') {
+    schemas.push(...buildOpslyJsonLdObjects());
+  } else if (route === '/tools/web-data-engine') {
     schemas.push(...buildWebScraperJsonLdObjects());
   } else if (isServiceStorefrontRoute(route)) {
     schemas.push(...buildServiceRouteJsonLd(route));

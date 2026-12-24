@@ -1,21 +1,26 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
-  Building2,
-  Layers,
-  Users,
-  ListTodo,
-  Check,
+  AlertCircle,
   ArrowRight,
-  RefreshCw,
-  UserPlus,
-  Plus,
-  Settings,
-  MessageSquare,
-  SlidersHorizontal,
-  X,
-  Copy,
+  Building2,
+  Check,
   Clock,
-  AlertCircle
+  Code2,
+  Copy,
+  Database,
+  Headphones,
+  Layers,
+  ListTodo,
+  Palette,
+  Plus,
+  RefreshCw,
+  Shield,
+  ShieldCheck,
+  SlidersHorizontal,
+  TrendingUp,
+  UserPlus,
+  Users,
+  X
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { buildAuthHeaders } from '../lib/api';
@@ -100,6 +105,18 @@ function formatRelativeTime(isoString?: string): string {
   return new Date(isoString).toLocaleDateString();
 }
 
+function getDepartmentIcon(name: string): React.ElementType {
+  const lower = name.toLowerCase();
+  if (/eng|dev|tech|software|platform|infra/.test(lower)) return Code2;
+  if (/sales|growth|outbound|rev|biz/.test(lower)) return TrendingUp;
+  if (/design|brand|creative|ux|ui/.test(lower)) return Palette;
+  if (/data|analytics|intel|bi/.test(lower)) return Database;
+  if (/support|success|help|service/.test(lower)) return Headphones;
+  if (/sec|compliance|legal|audit/.test(lower)) return Shield;
+  if (/ops|operation|exec|admin/.test(lower)) return Layers;
+  return Building2;
+}
+
 export const CompanyOverviewView: React.FC = () => {
   const {
     authToken,
@@ -115,14 +132,16 @@ export const CompanyOverviewView: React.FC = () => {
 
   const [overview, setOverview] = useState<OverviewResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
-  const [skipSetup, setSkipSetup] = useState<boolean>(false);
+  const [dismissedChecklist, setDismissedChecklist] = useState<boolean>(false);
 
-  // Quick Task inline form (Operational Dashboard)
+  // Quick Task bar
+  const [showQuickTaskForm, setShowQuickTaskForm] = useState(false);
   const [quickTaskTitle, setQuickTaskTitle] = useState('');
   const [quickTaskDeptId, setQuickTaskDeptId] = useState('');
   const [quickTaskAssigneeId, setQuickTaskAssigneeId] = useState('');
   const [quickTaskPriority, setQuickTaskPriority] = useState<'low' | 'medium' | 'high'>('medium');
   const [creatingTask, setCreatingTask] = useState(false);
+  const taskInputRef = useRef<HTMLInputElement>(null);
 
   // Add Department Modal
   const [isAddDeptOpen, setIsAddDeptOpen] = useState(false);
@@ -144,24 +163,27 @@ export const CompanyOverviewView: React.FC = () => {
   useEffect(() => {
     if (!currentTenant?.id) return;
     try {
-      const saved = localStorage.getItem(`clientops_skip_setup_${currentTenant.id}`);
-      setSkipSetup(saved === 'true');
+      const saved =
+        localStorage.getItem(`opsly_dismiss_setup_${currentTenant.id}`) ||
+        localStorage.getItem(`clientops_skip_setup_${currentTenant.id}`);
+      setDismissedChecklist(saved === 'true');
     } catch {
-      setSkipSetup(false);
+      setDismissedChecklist(false);
     }
   }, [currentTenant?.id]);
 
-  const handleToggleSkipSetup = (skip: boolean) => {
-    setSkipSetup(skip);
+  const handleDismissChecklist = (dismiss: boolean) => {
+    setDismissedChecklist(dismiss);
     if (!currentTenant?.id) return;
     try {
-      if (skip) {
-        localStorage.setItem(`clientops_skip_setup_${currentTenant.id}`, 'true');
+      if (dismiss) {
+        localStorage.setItem(`opsly_dismiss_setup_${currentTenant.id}`, 'true');
       } else {
+        localStorage.removeItem(`opsly_dismiss_setup_${currentTenant.id}`);
         localStorage.removeItem(`clientops_skip_setup_${currentTenant.id}`);
       }
     } catch {
-      // Ignore storage failures in private browsing
+      // Ignore storage failures
     }
   };
 
@@ -214,6 +236,12 @@ export const CompanyOverviewView: React.FC = () => {
     }
   }, [currentUser?.id, quickTaskAssigneeId]);
 
+  useEffect(() => {
+    if (showQuickTaskForm && typeof window !== 'undefined') {
+      window.setTimeout(() => taskInputRef.current?.focus(), 40);
+    }
+  }, [showQuickTaskForm]);
+
   const counts = overview?.counts || {
     departments: contextDepartments.length,
     members: currentTenant?.activeMembersCount || 1,
@@ -233,16 +261,20 @@ export const CompanyOverviewView: React.FC = () => {
   const steps = overview?.onboardingSteps || {
     hasDepartments: contextDepartments.length > 0,
     hasTeamMembers: (currentTenant?.activeMembersCount || 1) > 1,
-    hasTasks: false
+    hasTasks: counts.tasksTotal > 0
   };
 
-  const companyName = currentTenant?.name || 'Your Company';
-  const emailOutreachEnabled =
-    overview?.emailOutreachEnabled ?? Boolean(currentTenant?.settings?.enableEmailOutreach);
+  const completedStepsCount = [
+    steps.hasDepartments,
+    steps.hasTeamMembers,
+    steps.hasTasks
+  ].filter(Boolean).length;
 
-  // First-run progressive state: 0 tasks AND <= 1 active member AND setup not skipped
-  const isFirstRunCondition = counts.tasksTotal === 0 && counts.members <= 1;
-  const showFirstRunHero = isFirstRunCondition && !skipSetup;
+  const showSetupStrip = completedStepsCount < 3 && !dismissedChecklist;
+  const industryLabel =
+    overview?.company?.industry ||
+    currentTenant?.businessInfo?.industry ||
+    'Operations Workspace';
 
   const openInviteModal = (preferredDeptId?: string) => {
     setInviteDeptId(preferredDeptId || deptList[0]?.id || '');
@@ -252,6 +284,14 @@ export const CompanyOverviewView: React.FC = () => {
     setGeneratedInviteUrl(null);
     setInviteError(null);
     setIsInviteOpen(true);
+  };
+
+  const handleOpenNewTask = () => {
+    if (deptList.length === 0) {
+      setIsAddDeptOpen(true);
+      return;
+    }
+    setShowQuickTaskForm(true);
   };
 
   const handleAddDepartment = async (e: React.FormEvent) => {
@@ -297,8 +337,7 @@ export const CompanyOverviewView: React.FC = () => {
         setInviteDesignation('');
         await loadOverview();
       } else {
-        const msg = data.message || data.error || 'Failed to send invitation.';
-        setInviteError(msg);
+        setInviteError(data.message || data.error || 'Failed to send invitation.');
       }
     } catch {
       setInviteError('Network error sending invitation.');
@@ -331,6 +370,7 @@ export const CompanyOverviewView: React.FC = () => {
       const data = await res.json();
       if (res.ok && data.success) {
         setQuickTaskTitle('');
+        setShowQuickTaskForm(false);
         showToast('Task created and assigned.', 'success');
         await refreshDepartments();
         await loadOverview();
@@ -353,34 +393,30 @@ export const CompanyOverviewView: React.FC = () => {
     }
   };
 
-  const setupSteps = [
+  const setupPills = [
     {
-      num: 1,
-      label: steps.hasDepartments ? 'Departments Ready' : 'Create Departments',
+      key: 'depts',
+      label: steps.hasDepartments ? 'Departments Ready' : 'Add Departments',
       done: steps.hasDepartments,
       active: !steps.hasDepartments,
       onClick: () => setIsAddDeptOpen(true)
     },
     {
-      num: 2,
+      key: 'team',
       label: 'Invite Your Team',
       done: steps.hasTeamMembers,
       active: steps.hasDepartments && !steps.hasTeamMembers,
       onClick: () => openInviteModal()
     },
     {
-      num: 3,
+      key: 'task',
       label: 'Create First Task',
       done: steps.hasTasks,
       active: steps.hasDepartments && steps.hasTeamMembers && !steps.hasTasks,
-      onClick: () => {
-        if (deptList[0]) setSelectedDepartmentId(deptList[0].id);
-        setActiveTab('departmental');
-      }
+      onClick: () => handleOpenNewTask()
     }
   ];
 
-  // Filter assignee choices to those belonging to the selected quickTaskDeptId (fallback to all members + self)
   const scopedAssignees = membersList.filter(
     (m) => !quickTaskDeptId || m.departmentIds.includes(quickTaskDeptId)
   );
@@ -392,618 +428,484 @@ export const CompanyOverviewView: React.FC = () => {
       : [];
 
   return (
-    <div className="pb-12 space-y-6">
-      {showFirstRunHero ? (
-        /* =========================================================
-           MODE A: PROGRESSIVE FIRST-RUN EXPERIENCE (ZERO CLUTTER)
-           ========================================================= */
-        <div className="max-w-4xl mx-auto pt-2 space-y-6">
-          {/* Welcome Setup Hero */}
-          <section className="card-elevated rounded-xl p-8 sm:p-10 text-center space-y-7">
-            <div className="space-y-2.5 max-w-2xl mx-auto">
-              <p className="text-xs font-medium text-[#4F46E5] dark:text-indigo-400">
-                Workspace Setup &middot; {currentTenant?.businessInfo?.industry || 'Company Operations'}
-              </p>
-              <h1
-                className="text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-white tracking-tight leading-tight"
-                style={{ textWrap: 'balance' }}
-              >
-                Welcome to {companyName} — let&apos;s get your workspace ready
-              </h1>
-              <p className="text-sm text-[#64748B] dark:text-slate-400 leading-relaxed">
-                Your workspace is active and isolated. Bring your team onboard or configure additional departments to begin tracking daily execution.
-              </p>
-            </div>
+    <div className="max-w-7xl mx-auto pb-12 space-y-6">
+      {/* 1. Slim Dismissible Setup Strip */}
+      {showSetupStrip && (
+        <div className="p-3.5 rounded-xl bg-white dark:bg-[#111827]/70 border border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 min-w-0">
+            <span className="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap pr-1">
+              Setup {completedStepsCount}/3
+            </span>
 
-            {/* Single Horizontal 3-Step Interactive Setup Bar */}
-            <div className="max-w-2xl mx-auto">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 rounded-xl bg-[#F8FAFC] dark:bg-[#090D16] border border-[#E2E8F0] dark:border-slate-800">
-                {setupSteps.map((step) => (
-                  <button
-                    key={step.num}
-                    type="button"
-                    onClick={step.onClick}
-                    className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
-                      step.active
-                        ? 'bg-[#FFFFFF] dark:bg-[#111827] text-[#0F172A] dark:text-white border border-[#E2E8F0] dark:border-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.05)]'
-                        : step.done
-                        ? 'text-emerald-700 dark:text-emerald-400 hover:bg-white/60 dark:hover:bg-slate-800/40'
-                        : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/40'
-                    }`}
-                  >
-                    <span
-                      className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-mono tabular-nums shrink-0 ${
-                        step.done
-                          ? 'bg-emerald-600 text-white'
-                          : step.active
-                          ? 'bg-[#4F46E5] text-white'
-                          : 'bg-slate-200 dark:bg-slate-800 text-[#64748B] dark:text-slate-400'
-                      }`}
-                    >
-                      {step.done ? <Check className="w-3 h-3" /> : step.num}
-                    </span>
-                    <span className="truncate">{step.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Single Primary CTA + Subtle Skip Toggle */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-1">
-              <button
-                id="btn-hero-invite-team"
-                type="button"
-                onClick={() =>
-                  steps.hasDepartments
-                    ? openInviteModal()
-                    : setIsAddDeptOpen(true)
-                }
-                className="btn-tactile-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap"
-              >
-                <UserPlus className="w-4 h-4" />
-                <span>{steps.hasDepartments ? 'Invite Team Members' : 'Create First Department'}</span>
-              </button>
-
-              <button
-                id="btn-skip-setup"
-                type="button"
-                onClick={() => handleToggleSkipSetup(true)}
-                className="text-xs font-medium text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white transition cursor-pointer whitespace-nowrap"
-              >
-                Skip setup &amp; view dashboard
-              </button>
-            </div>
-          </section>
-
-          {/* Compact Departments List (ONLY below hero in first-run mode) */}
-          <section className="card-elevated rounded-xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#E2E8F0] dark:border-slate-800 flex items-center justify-between gap-3">
-              <div>
-                <h2 className="text-sm font-semibold text-[#0F172A] dark:text-white tracking-tight">
-                  Departments
-                </h2>
-                <p className="text-xs text-[#64748B] dark:text-slate-400">
-                  Your active workspaces and module permissions
-                </p>
-              </div>
-              <button
-                id="btn-first-run-add-dept"
-                type="button"
-                onClick={() => setIsAddDeptOpen(true)}
-                className="btn-tactile-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap"
-              >
-                <Plus className="w-3.5 h-3.5 text-[#4F46E5] dark:text-indigo-400" />
-                <span>Add Department</span>
-              </button>
-            </div>
-
-            {deptList.length === 0 ? (
-              <div className="px-6 py-10 text-center space-y-2">
-                <p className="text-xs font-medium text-[#0F172A] dark:text-white">
-                  No departments configured yet
-                </p>
-                <p className="text-xs text-[#64748B] dark:text-slate-400">
-                  Add a department to begin inviting heads and assigning work.
-                </p>
-              </div>
-            ) : (
-              <div className="divide-y divide-[#E2E8F0] dark:divide-slate-800">
-                {deptList.map((dept) => {
-                  const allowedMods = getDepartmentAllowedModules(dept);
-                  const modLabels = DEPARTMENT_MODULE_DEFINITIONS
-                    .filter((m) => allowedMods.includes(m.key))
-                    .map((m) => m.label);
-
-                  return (
-                    <div
-                      key={dept.id}
-                      className="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#F8FAFC] dark:hover:bg-slate-800/40 transition-colors"
-                    >
-                      <div className="min-w-0 space-y-0.5">
-                        <div className="flex items-center gap-2 text-sm font-semibold text-[#0F172A] dark:text-white">
-                          <span className="truncate">{dept.name}</span>
-                        </div>
-                        <p className="text-xs text-[#64748B] dark:text-slate-400 truncate">
-                          <span className="font-mono tabular-nums">{dept.memberCount ?? 1} member</span>
-                          <span className="mx-1.5" aria-hidden="true">&middot;</span>
-                          <span>{modLabels.join(' · ')}</span>
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-3 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => openInviteModal(dept.id)}
-                          className="text-xs font-semibold text-[#4F46E5] dark:text-indigo-400 hover:underline cursor-pointer whitespace-nowrap"
-                        >
-                          Invite Member
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedDepartmentId(dept.id);
-                            setActiveTab('departments');
-                          }}
-                          className="text-xs font-medium text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                        >
-                          <span>Configure</span>
-                          <ArrowRight className="w-3 h-3" />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        </div>
-      ) : (
-        /* =========================================================
-           MODE B: CLEAN OPERATIONAL DASHBOARD (ONCE SETUP COMPLETE/SKIPPED)
-           ========================================================= */
-        <div className="max-w-7xl mx-auto space-y-6">
-          {/* Page Header Row */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-2 text-xs text-[#64748B] dark:text-slate-400">
-                <span>{currentTenant?.businessInfo?.industry || 'Operations Workspace'}</span>
-                <span aria-hidden="true">&middot;</span>
-                <span>Owner: {currentUser?.name || 'Account Owner'}</span>
-              </div>
-              <h1 className="text-2xl font-bold text-[#0F172A] dark:text-white tracking-tight">
-                {companyName}
-              </h1>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              {isFirstRunCondition && skipSetup && (
+            {setupPills.map((pill, idx) => (
+              <React.Fragment key={pill.key}>
+                {idx > 0 && (
+                  <span aria-hidden="true" className="text-slate-300 dark:text-slate-700 text-xs">
+                    ·
+                  </span>
+                )}
                 <button
                   type="button"
-                  onClick={() => handleToggleSkipSetup(false)}
-                  className="text-xs font-medium text-[#4F46E5] dark:text-indigo-400 hover:underline px-2 py-1.5 cursor-pointer whitespace-nowrap"
+                  onClick={pill.onClick}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition cursor-pointer whitespace-nowrap ${
+                    pill.done
+                      ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-300'
+                      : pill.active
+                      ? 'bg-cyan-500/12 border-cyan-500/35 text-cyan-800 dark:text-cyan-200'
+                      : 'bg-slate-50 dark:bg-white/[0.03] border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
                 >
-                  Show setup guide
+                  {pill.done ? (
+                    <Check className="w-3 h-3 shrink-0" />
+                  ) : (
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                        pill.active ? 'bg-cyan-400' : 'border border-slate-400 dark:border-slate-500'
+                      }`}
+                    />
+                  )}
+                  <span>{pill.label}</span>
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={loadOverview}
-                disabled={loading}
-                className="btn-tactile-secondary inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-                <span>Refresh</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => openInviteModal()}
-                className="btn-tactile-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap"
-              >
-                <UserPlus className="w-3.5 h-3.5" />
-                <span>Invite Team Member</span>
-              </button>
-            </div>
+              </React.Fragment>
+            ))}
           </div>
 
-          {/* Compact 3-Metric Summary Strip */}
-          <section className="card-elevated rounded-xl grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E2E8F0] dark:divide-slate-800">
-            <div className="p-5 flex items-center justify-between gap-4">
-              <div className="space-y-1">
-                <span className="text-xs font-medium text-[#64748B] dark:text-slate-400 block">
-                  Active Team
-                </span>
-                <div className="text-2xl font-bold text-[#0F172A] dark:text-white font-mono tabular-nums">
-                  {counts.members}
-                </div>
-                <span className="text-xs text-[#64748B] dark:text-slate-400 font-mono tabular-nums block">
-                  {counts.availableMembers} available &middot; {counts.pendingInvites} pending invites
-                </span>
-              </div>
-              <Users className="w-5 h-5 text-[#4F46E5] dark:text-indigo-400 shrink-0" />
-            </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              id="btn-strip-invite-team"
+              type="button"
+              onClick={() => (steps.hasDepartments ? openInviteModal() : setIsAddDeptOpen(true))}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-[#0B0F17] hover:bg-slate-800 dark:hover:bg-cyan-100 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              <span>{steps.hasDepartments ? 'Invite Team' : 'Add Department'}</span>
+            </button>
 
-            <div className="p-5 flex items-center justify-between gap-4">
-              <div className="space-y-1">
-                <span className="text-xs font-medium text-[#64748B] dark:text-slate-400 block">
-                  Open Tasks
-                </span>
-                <div className="text-2xl font-bold text-[#0F172A] dark:text-white font-mono tabular-nums">
-                  {counts.tasksOpen}
-                </div>
-                <span className="text-xs text-[#64748B] dark:text-slate-400 font-mono tabular-nums block">
-                  {counts.tasksTodo} to do &middot; {counts.tasksInProgress} in progress
-                </span>
-              </div>
-              <ListTodo className="w-5 h-5 text-[#4F46E5] dark:text-indigo-400 shrink-0" />
-            </div>
-
-            <div className="p-5 flex items-center justify-between gap-4">
-              <div className="space-y-1">
-                <span className="text-xs font-medium text-[#64748B] dark:text-slate-400 block">
-                  Completed This Week
-                </span>
-                <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
-                  {counts.tasksCompletedThisWeek}
-                </div>
-                <span className="text-xs text-[#64748B] dark:text-slate-400 font-mono tabular-nums block">
-                  {counts.tasksCompleted} total completed
-                </span>
-              </div>
-              <Check className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            </div>
-          </section>
-
-          {/* 2-Column Operational Grid: Left 65% (8 cols) | Right 35% (4 cols) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* LEFT (65%): Active Departments & Quick Task Creation */}
-            <section className="lg:col-span-8 card-elevated rounded-xl overflow-hidden">
-              {/* Quick Task Creation Strip */}
-              <form
-                onSubmit={handleQuickCreateTask}
-                className="p-5 bg-[#FFFFFF] dark:bg-[#111827] border-b border-[#E2E8F0] dark:border-slate-800 space-y-3"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-[#0F172A] dark:text-white tracking-tight">
-                    Quick Task Creation
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('departmental')}
-                    className="text-xs font-medium text-[#4F46E5] dark:text-indigo-400 hover:underline cursor-pointer"
-                  >
-                    Full task board &rarr;
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                  <input
-                    id="input-quick-task-title"
-                    type="text"
-                    required
-                    value={quickTaskTitle}
-                    onChange={(e) => setQuickTaskTitle(e.target.value)}
-                    placeholder="What needs to get done?"
-                    disabled={deptList.length === 0 || creatingTask}
-                    className="sm:col-span-5 px-3 py-2 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#090D16] text-xs text-[#0F172A] dark:text-white placeholder-[#64748B] focus:outline-hidden focus:border-[#4F46E5]"
-                  />
-
-                  <select
-                    value={quickTaskDeptId}
-                    onChange={(e) => setQuickTaskDeptId(e.target.value)}
-                    aria-label="Task Department"
-                    disabled={deptList.length === 0}
-                    className="sm:col-span-3 px-2.5 py-2 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#090D16] text-xs font-medium text-[#0F172A] dark:text-white cursor-pointer"
-                  >
-                    {deptList.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.name}
-                      </option>
-                    ))}
-                  </select>
-
-                  <select
-                    value={quickTaskAssigneeId}
-                    onChange={(e) => setQuickTaskAssigneeId(e.target.value)}
-                    aria-label="Task Assignee"
-                    className="sm:col-span-2 px-2.5 py-2 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#090D16] text-xs font-medium text-[#0F172A] dark:text-white cursor-pointer"
-                  >
-                    {assigneeOptions.map((m) => (
-                      <option key={m.userId} value={m.userId}>
-                        {m.name}
-                      </option>
-                    ))}
-                  </select>
-
-                  <button
-                    id="btn-quick-add-task"
-                    type="submit"
-                    disabled={creatingTask || deptList.length === 0 || !quickTaskTitle.trim()}
-                    className="sm:col-span-2 btn-tactile-primary px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap disabled:opacity-50"
-                  >
-                    {creatingTask ? 'Adding...' : 'Add Task'}
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-3 text-[11px] text-[#64748B] dark:text-slate-400">
-                  <span>Priority:</span>
-                  {(['low', 'medium', 'high'] as const).map((lvl) => (
-                    <button
-                      key={lvl}
-                      type="button"
-                      onClick={() => setQuickTaskPriority(lvl)}
-                      className={`px-2 py-0.5 rounded text-[11px] font-medium capitalize cursor-pointer transition ${
-                        quickTaskPriority === lvl
-                          ? 'bg-indigo-50 dark:bg-indigo-950/60 text-[#4F46E5] dark:text-indigo-300 font-semibold'
-                          : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
-                      }`}
-                    >
-                      {lvl}
-                    </button>
-                  ))}
-                </div>
-              </form>
-
-              {/* Active Departments List */}
-              <div className="px-5 py-4 border-b border-[#E2E8F0] dark:border-slate-800 flex items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-sm font-semibold text-[#0F172A] dark:text-white tracking-tight">
-                    Active Departments
-                  </h2>
-                  <p className="text-xs text-[#64748B] dark:text-slate-400">
-                    Click a department to inspect its tasks or adjust permissions
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsAddDeptOpen(true)}
-                  className="btn-tactile-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap"
-                >
-                  <Plus className="w-3.5 h-3.5 text-[#4F46E5] dark:text-indigo-400" />
-                  <span>Add Department</span>
-                </button>
-              </div>
-
-              {deptList.length === 0 ? (
-                <div className="p-10 text-center space-y-3">
-                  <Layers className="w-7 h-7 text-slate-400 mx-auto" />
-                  <p className="text-xs font-medium text-[#0F172A] dark:text-white">
-                    No departments created yet
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setIsAddDeptOpen(true)}
-                    className="btn-tactile-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Create Department</span>
-                  </button>
-                </div>
-              ) : (
-                <div className="divide-y divide-[#E2E8F0] dark:divide-slate-800">
-                  {deptList.map((dept) => {
-                    const allowedMods = getDepartmentAllowedModules(dept);
-                    const modLabels = DEPARTMENT_MODULE_DEFINITIONS
-                      .filter((m) => allowedMods.includes(m.key))
-                      .map((m) => m.label);
-                    const openTasks =
-                      dept.tasksOpen ?? Math.max(0, (dept.tasksTotal ?? 0) - (dept.tasksCompleted ?? 0));
-
-                    return (
-                      <div
-                        key={dept.id}
-                        className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#F8FAFC] dark:hover:bg-slate-800/40 transition-colors"
-                      >
-                        <div className="min-w-0 space-y-1">
-                          <div className="flex items-center gap-2.5 flex-wrap">
-                            <h3 className="text-sm font-semibold text-[#0F172A] dark:text-white truncate">
-                              {dept.name}
-                            </h3>
-                            <span className="text-xs text-[#64748B] dark:text-slate-400 font-mono tabular-nums">
-                              {dept.memberCount ?? 0} {(dept.memberCount ?? 0) === 1 ? 'member' : 'members'}
-                            </span>
-                          </div>
-                          <p className="text-xs text-[#64748B] dark:text-slate-400 truncate">
-                            {modLabels.join(' · ') || 'No modules enabled'}
-                          </p>
-                        </div>
-
-                        <div className="flex items-center gap-4 shrink-0">
-                          <div className="text-right font-mono tabular-nums">
-                            <span className="text-xs font-semibold text-[#0F172A] dark:text-white block">
-                              {openTasks} open
-                            </span>
-                            <span className="text-[11px] text-[#64748B] dark:text-slate-400 block">
-                              {dept.tasksCompleted ?? 0} done
-                            </span>
-                          </div>
-
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedDepartmentId(dept.id);
-                                setActiveTab('departments');
-                              }}
-                              className="p-1.5 rounded-lg border border-[#E2E8F0] dark:border-slate-700 text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white cursor-pointer"
-                              title="Department & Module Permissions"
-                            >
-                              <SlidersHorizontal className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedDepartmentId(dept.id);
-                                setActiveTab('departmental');
-                              }}
-                              className="btn-tactile-secondary px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                            >
-                              <span>Tasks</span>
-                              <ArrowRight className="w-3 h-3" />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-
-            {/* RIGHT (35%): Recent Activity & Quick Actions */}
-            <aside className="lg:col-span-4 space-y-6">
-              {/* Recent Activity */}
-              <div className="card-elevated rounded-xl overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-[#E2E8F0] dark:border-slate-800 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-[#0F172A] dark:text-white tracking-tight">
-                    Recent Activity
-                  </h2>
-                  <span className="text-[11px] font-mono text-[#64748B] dark:text-slate-400 tabular-nums">
-                    {recentActivity.length} events
-                  </span>
-                </div>
-
-                {recentActivity.length === 0 ? (
-                  <div className="px-5 py-8 text-center space-y-1.5">
-                    <Clock className="w-5 h-5 text-slate-400 mx-auto" />
-                    <p className="text-xs font-medium text-[#0F172A] dark:text-white">
-                      No recent activity yet
-                    </p>
-                    <p className="text-[11px] text-[#64748B] dark:text-slate-400">
-                      Team invites, tasks, and department updates will appear here.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="divide-y divide-[#E2E8F0] dark:divide-slate-800">
-                    {recentActivity.slice(0, 6).map((item) => (
-                      <div key={item.id} className="px-5 py-3 space-y-0.5">
-                        <div className="flex items-start justify-between gap-2">
-                          <span className="text-xs font-medium text-[#0F172A] dark:text-white leading-snug">
-                            {item.title}
-                          </span>
-                          <span className="text-[11px] font-mono text-[#64748B] dark:text-slate-400 tabular-nums shrink-0">
-                            {formatRelativeTime(item.timestamp)}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-[#64748B] dark:text-slate-400 line-clamp-1">
-                          {item.description}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Quick Actions */}
-              <div className="card-elevated rounded-xl overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-[#E2E8F0] dark:border-slate-800">
-                  <h2 className="text-sm font-semibold text-[#0F172A] dark:text-white tracking-tight">
-                    Quick Actions
-                  </h2>
-                </div>
-
-                <div className="divide-y divide-[#E2E8F0] dark:divide-slate-800">
-                  <button
-                    type="button"
-                    onClick={() => openInviteModal()}
-                    className="w-full px-5 py-3 flex items-center justify-between text-left hover:bg-[#F8FAFC] dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <UserPlus className="w-4 h-4 text-[#4F46E5] dark:text-indigo-400 shrink-0" />
-                      <div className="min-w-0">
-                        <span className="text-xs font-semibold text-[#0F172A] dark:text-white block">
-                          Invite Team Member
-                        </span>
-                        <span className="text-[11px] text-[#64748B] dark:text-slate-400 block truncate">
-                          Send department head or staff invite link
-                        </span>
-                      </div>
-                    </div>
-                    <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('departments')}
-                    className="w-full px-5 py-3 flex items-center justify-between text-left hover:bg-[#F8FAFC] dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <Building2 className="w-4 h-4 text-[#4F46E5] dark:text-indigo-400 shrink-0" />
-                      <div className="min-w-0">
-                        <span className="text-xs font-semibold text-[#0F172A] dark:text-white block">
-                          Departments &amp; Permissions
-                        </span>
-                        <span className="text-[11px] text-[#64748B] dark:text-slate-400 block truncate">
-                          Configure department module access
-                        </span>
-                      </div>
-                    </div>
-                    <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('chat')}
-                    className="w-full px-5 py-3 flex items-center justify-between text-left hover:bg-[#F8FAFC] dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <MessageSquare className="w-4 h-4 text-[#4F46E5] dark:text-indigo-400 shrink-0" />
-                      <div className="min-w-0">
-                        <span className="text-xs font-semibold text-[#0F172A] dark:text-white block">
-                          Department Chat
-                        </span>
-                        <span className="text-[11px] text-[#64748B] dark:text-slate-400 block truncate">
-                          Private messaging &amp; work status updates
-                        </span>
-                      </div>
-                    </div>
-                    <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('profile')}
-                    className="w-full px-5 py-3 flex items-center justify-between text-left hover:bg-[#F8FAFC] dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <Settings className="w-4 h-4 text-[#64748B] dark:text-slate-400 shrink-0" />
-                      <div className="min-w-0">
-                        <span className="text-xs font-semibold text-[#0F172A] dark:text-white block">
-                          Settings &amp; Integrations
-                        </span>
-                        <span className="text-[11px] text-[#64748B] dark:text-slate-400 block truncate">
-                          {emailOutreachEnabled
-                            ? 'Email Outreach active · manage optional modules'
-                            : 'Optional add-ons (Email Outreach, Inbox, Financials)'}
-                        </span>
-                      </div>
-                    </div>
-                    <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  </button>
-                </div>
-              </div>
-            </aside>
+            <button
+              type="button"
+              onClick={() => handleDismissChecklist(true)}
+              aria-label="Dismiss setup checklist"
+              title="Dismiss"
+              className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06] transition cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Dismiss</span>
+            </button>
           </div>
         </div>
       )}
 
+      {/* 2. Header Row */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3 min-w-0">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
+            Company Overview
+          </h1>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">
+            {industryLabel}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={loadOverview}
+            disabled={loading}
+            title="Refresh workspace data"
+            aria-label="Refresh workspace data"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111827]/70 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-white/20 transition cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+
+          <button
+            id="btn-overview-add-dept"
+            type="button"
+            onClick={() => setIsAddDeptOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111827]/80 hover:border-slate-300 dark:hover:border-white/20 text-slate-800 dark:text-slate-100 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+            <span>Add Department</span>
+          </button>
+
+          <button
+            id="btn-overview-new-task"
+            type="button"
+            onClick={handleOpenNewTask}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-[#0B0F17] hover:bg-slate-800 dark:hover:bg-cyan-100 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>New Task</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 3. Four Real KPI Cards (strictly DB-backed) */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="p-5 rounded-xl bg-white dark:bg-[#111827]/70 border border-slate-200 dark:border-white/10 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Active Departments
+            </span>
+            <Layers className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
+          </div>
+          <div className="font-display text-2xl font-bold text-slate-950 dark:text-white tabular-nums">
+            {counts.departments}
+          </div>
+          <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+            Role-scoped teams
+          </p>
+        </div>
+
+        <div className="p-5 rounded-xl bg-white dark:bg-[#111827]/70 border border-slate-200 dark:border-white/10 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Team Members
+            </span>
+            <Users className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
+          </div>
+          <div className="font-display text-2xl font-bold text-slate-950 dark:text-white tabular-nums">
+            {counts.members}
+          </div>
+          <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+            {counts.pendingInvites > 0
+              ? `${counts.pendingInvites} pending invites`
+              : `${counts.availableMembers} available`}
+          </p>
+        </div>
+
+        <div className="p-5 rounded-xl bg-white dark:bg-[#111827]/70 border border-slate-200 dark:border-white/10 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Open Tasks
+            </span>
+            <ListTodo className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
+          </div>
+          <div className="font-display text-2xl font-bold text-slate-950 dark:text-white tabular-nums">
+            {counts.tasksOpen}
+          </div>
+          <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+            {counts.tasksCompleted} completed
+          </p>
+        </div>
+
+        <div className="p-5 rounded-xl bg-white dark:bg-[#111827]/70 border border-slate-200 dark:border-white/10 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Workspace Status
+            </span>
+            <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          </div>
+          <div className="font-display text-lg font-bold text-emerald-700 dark:text-emerald-300 leading-8">
+            Isolated · Active
+          </div>
+          <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
+            {currentTenant?.name || 'Tenant scoped'}
+          </p>
+        </div>
+      </section>
+
+      {/* Inline Quick Task Creation Bar (toggled by + New Task) */}
+      {showQuickTaskForm && (
+        <form
+          onSubmit={handleQuickCreateTask}
+          className="p-4 rounded-xl bg-white dark:bg-[#111827]/90 border border-cyan-500/35 space-y-3 animate-fadeIn"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-xs font-semibold text-slate-900 dark:text-white">
+              Create Task
+            </h2>
+            <button
+              type="button"
+              onClick={() => setShowQuickTaskForm(false)}
+              className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+              aria-label="Close new task bar"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input
+              ref={taskInputRef}
+              id="input-quick-task-title"
+              type="text"
+              required
+              value={quickTaskTitle}
+              onChange={(e) => setQuickTaskTitle(e.target.value)}
+              placeholder="What needs to get done?"
+              disabled={creatingTask}
+              className="sm:col-span-5 px-3 py-2 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0B0F17] text-xs text-slate-950 dark:text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/60"
+            />
+
+            <select
+              value={quickTaskDeptId}
+              onChange={(e) => setQuickTaskDeptId(e.target.value)}
+              aria-label="Task Department"
+              className="sm:col-span-3 px-2.5 py-2 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0B0F17] text-xs font-medium text-slate-900 dark:text-white cursor-pointer"
+            >
+              {deptList.map((d) => (
+                <option key={d.id} value={d.id} className="bg-white dark:bg-[#0D111A]">
+                  {d.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={quickTaskAssigneeId}
+              onChange={(e) => setQuickTaskAssigneeId(e.target.value)}
+              aria-label="Task Assignee"
+              className="sm:col-span-2 px-2.5 py-2 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0B0F17] text-xs font-medium text-slate-900 dark:text-white cursor-pointer"
+            >
+              {assigneeOptions.map((m) => (
+                <option key={m.userId} value={m.userId} className="bg-white dark:bg-[#0D111A]">
+                  {m.name}
+                </option>
+              ))}
+            </select>
+
+            <button
+              id="btn-quick-add-task"
+              type="submit"
+              disabled={creatingTask || !quickTaskTitle.trim()}
+              className="sm:col-span-2 px-3 py-2 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-[#0B0F17] hover:bg-slate-800 dark:hover:bg-cyan-100 text-xs font-semibold cursor-pointer whitespace-nowrap disabled:opacity-50"
+            >
+              {creatingTask ? 'Adding...' : 'Add Task'}
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <span>Priority:</span>
+            {(['low', 'medium', 'high'] as const).map((lvl) => (
+              <button
+                key={lvl}
+                type="button"
+                onClick={() => setQuickTaskPriority(lvl)}
+                className={`px-2 py-0.5 rounded text-[11px] font-medium capitalize cursor-pointer transition ${
+                  quickTaskPriority === lvl
+                    ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-semibold'
+                    : 'hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {lvl}
+              </button>
+            ))}
+          </div>
+        </form>
+      )}
+
+      {/* 4. Departments Grid */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-base font-semibold text-slate-950 dark:text-white">
+              Departments
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Select a department to manage tasks, members, and module permissions.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveTab('departments')}
+            className="text-xs font-medium text-cyan-700 dark:text-cyan-300 hover:underline inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+          >
+            <span>Manage All</span>
+            <ArrowRight className="w-3 h-3" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {deptList.map((dept) => {
+            const Icon = getDepartmentIcon(dept.name);
+            const allowedMods = getDepartmentAllowedModules(dept);
+            const modLabels = DEPARTMENT_MODULE_DEFINITIONS
+              .filter((m) => allowedMods.includes(m.key))
+              .map((m) => m.label);
+            const openTasks =
+              dept.tasksOpen ?? Math.max(0, (dept.tasksTotal ?? 0) - (dept.tasksCompleted ?? 0));
+
+            return (
+              <div
+                key={dept.id}
+                onClick={() => {
+                  setSelectedDepartmentId(dept.id);
+                  setActiveTab('departmental');
+                }}
+                className="group p-5 rounded-xl bg-white dark:bg-[#111827]/70 border border-slate-200 dark:border-white/10 hover:border-cyan-500/40 transition-all cursor-pointer flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-cyan-700 dark:text-cyan-300 flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4" />
+                    </div>
+
+                    <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        onClick={() => openInviteModal(dept.id)}
+                        title={`Invite member to ${dept.name}`}
+                        aria-label={`Invite member to ${dept.name}`}
+                        className="p-1.5 rounded-lg border border-transparent hover:border-slate-200 dark:hover:border-white/10 text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-300 transition cursor-pointer"
+                      >
+                        <UserPlus className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedDepartmentId(dept.id);
+                          setActiveTab('departments');
+                        }}
+                        title={`Configure ${dept.name}`}
+                        aria-label={`Configure ${dept.name}`}
+                        className="p-1.5 rounded-lg border border-transparent hover:border-slate-200 dark:hover:border-white/10 text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+                      >
+                        <SlidersHorizontal className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="font-display text-sm font-semibold text-slate-950 dark:text-white group-hover:text-cyan-700 dark:group-hover:text-cyan-200 transition-colors truncate">
+                      {dept.name}
+                    </h3>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                      {modLabels.slice(0, 3).join(' · ') || 'No modules enabled'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                  <span>
+                    {dept.memberCount ?? 0} {(dept.memberCount ?? 0) === 1 ? 'member' : 'members'}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="text-slate-900 dark:text-slate-200 font-semibold">
+                      {openTasks} open
+                    </span>
+                    <ArrowRight className="w-3 h-3 text-slate-400 group-hover:text-cyan-400 group-hover:translate-x-0.5 transition-all" />
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Compact Empty-State Guidance Card when 0 departments, 0 tasks, or solo owner */}
+          {(deptList.length === 0 || counts.tasksTotal === 0 || counts.members <= 1) && (
+            <div className="p-5 rounded-xl border border-dashed border-slate-300 dark:border-white/15 bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-4">
+              <div className="space-y-1.5">
+                <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-white">
+                  {deptList.length === 0
+                    ? 'Create your first department'
+                    : counts.members <= 1
+                    ? 'Bring your team onboard'
+                    : 'Kick off your first task'}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  {deptList.length === 0
+                    ? 'Add a scoped team workspace to organize tasks and permissions.'
+                    : counts.members <= 1
+                    ? 'Invite department heads or teammates so work stays clearly assigned.'
+                    : 'Add an actionable task and assign it inside any active department.'}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {deptList.length === 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => setIsAddDeptOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-[#0B0F17] text-xs font-semibold cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Department</span>
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => openInviteModal()}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-800 dark:text-cyan-200 text-xs font-semibold cursor-pointer transition"
+                    >
+                      <UserPlus className="w-3.5 h-3.5" />
+                      <span>Invite Team</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleOpenNewTask}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111827] text-slate-700 dark:text-slate-200 text-xs font-medium cursor-pointer hover:border-slate-300 dark:hover:border-white/20 transition"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>New Task</span>
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 5. Compact Recent Activity Strip */}
+      <section className="rounded-xl bg-white dark:bg-[#111827]/70 border border-slate-200 dark:border-white/10 overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-slate-100 dark:border-white/[0.08] flex items-center justify-between gap-2">
+          <h2 className="font-display text-sm font-semibold text-slate-950 dark:text-white">
+            Recent Activity
+          </h2>
+          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+            {recentActivity.length} events
+          </span>
+        </div>
+
+        {recentActivity.length === 0 ? (
+          <div className="px-5 py-6 flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+            <Clock className="w-4 h-4 text-slate-400 shrink-0" />
+            <span>Team invites, department updates, and task activity will appear here in real time.</span>
+          </div>
+        ) : (
+          <div className="divide-y divide-slate-100 dark:divide-white/[0.06]">
+            {recentActivity.slice(0, 5).map((item) => (
+              <div
+                key={item.id}
+                className="px-5 py-3 flex items-center justify-between gap-4 text-xs"
+              >
+                <div className="min-w-0">
+                  <span className="font-medium text-slate-900 dark:text-white">
+                    {item.title}
+                  </span>
+                  {item.description && (
+                    <span className="text-slate-500 dark:text-slate-400 ml-2 truncate hidden sm:inline">
+                      {item.description}
+                    </span>
+                  )}
+                </div>
+                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+                  {formatRelativeTime(item.timestamp)}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       {/* Modal: Quick Add Department */}
       {isAddDeptOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm overflow-y-auto"
           onClick={() => setIsAddDeptOpen(false)}
         >
           <div
-            className="w-full max-w-lg card-elevated rounded-xl shadow-2xl p-6 space-y-4 my-auto"
+            className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#0D111A] border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-4 my-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#0F172A] dark:text-white tracking-tight">
+              <h3 className="font-display text-base font-bold text-slate-950 dark:text-white tracking-tight">
                 Add Department
               </h3>
               <button
                 type="button"
                 onClick={() => setIsAddDeptOpen(false)}
-                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                aria-label="Close Add Department Modal"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1011,7 +913,7 @@ export const CompanyOverviewView: React.FC = () => {
 
             <form onSubmit={handleAddDepartment} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#0F172A] dark:text-slate-200 mb-1">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                   Department Name
                 </label>
                 <input
@@ -1020,12 +922,12 @@ export const CompanyOverviewView: React.FC = () => {
                   value={newDeptName}
                   onChange={(e) => setNewDeptName(e.target.value)}
                   placeholder="e.g. Engineering, Sales, Product Design"
-                  className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#090D16] text-xs text-[#0F172A] dark:text-white focus:outline-hidden focus:border-[#4F46E5]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#111827] text-xs text-slate-950 dark:text-white focus:outline-none focus:border-cyan-500/60"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#0F172A] dark:text-slate-200 mb-1">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                   Description (Optional)
                 </label>
                 <input
@@ -1033,12 +935,12 @@ export const CompanyOverviewView: React.FC = () => {
                   value={newDeptDesc}
                   onChange={(e) => setNewDeptDesc(e.target.value)}
                   placeholder="Scope of work for this team"
-                  className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#090D16] text-xs text-[#0F172A] dark:text-white focus:outline-hidden focus:border-[#4F46E5]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#111827] text-xs text-slate-950 dark:text-white focus:outline-none focus:border-cyan-500/60"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="block text-xs font-semibold text-[#0F172A] dark:text-slate-200">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                   Department Module Permissions
                 </label>
                 <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
@@ -1047,7 +949,7 @@ export const CompanyOverviewView: React.FC = () => {
                     return (
                       <label
                         key={mod.key}
-                        className="flex items-start gap-2.5 p-2.5 rounded-lg border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-[#090D16] cursor-pointer"
+                        className="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#111827]/70 cursor-pointer"
                       >
                         <input
                           type="checkbox"
@@ -1059,13 +961,13 @@ export const CompanyOverviewView: React.FC = () => {
                                 : [...prev, mod.key]
                             )
                           }
-                          className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 text-[#4F46E5]"
+                          className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 text-cyan-500"
                         />
                         <div className="min-w-0">
-                          <span className="text-xs font-semibold text-[#0F172A] dark:text-white block">
+                          <span className="text-xs font-semibold text-slate-900 dark:text-white block">
                             {mod.label}
                           </span>
-                          <span className="text-[11px] text-[#64748B] dark:text-slate-400 block">
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
                             {mod.description}
                           </span>
                         </div>
@@ -1079,14 +981,14 @@ export const CompanyOverviewView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsAddDeptOpen(false)}
-                  className="btn-tactile-secondary px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-white/10 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.05] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creatingDept}
-                  className="btn-tactile-primary px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-[#0B0F17] text-xs font-semibold cursor-pointer disabled:opacity-50"
                 >
                   {creatingDept ? 'Creating...' : 'Create Department'}
                 </button>
@@ -1099,21 +1001,22 @@ export const CompanyOverviewView: React.FC = () => {
       {/* Modal: Quick Invite Team Member */}
       {isInviteOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm overflow-y-auto"
           onClick={() => setIsInviteOpen(false)}
         >
           <div
-            className="w-full max-w-md card-elevated rounded-xl shadow-2xl p-6 space-y-4 my-auto"
+            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#0D111A] border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-4 my-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#0F172A] dark:text-white tracking-tight">
+              <h3 className="font-display text-base font-bold text-slate-950 dark:text-white tracking-tight">
                 Invite Team Member
               </h3>
               <button
                 type="button"
                 onClick={() => setIsInviteOpen(false)}
-                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                aria-label="Close Invite Modal"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1123,7 +1026,7 @@ export const CompanyOverviewView: React.FC = () => {
               {inviteError && (
                 <div
                   role="alert"
-                  className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2"
+                  className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/25 text-xs text-rose-700 dark:text-rose-200 flex items-start gap-2"
                 >
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{inviteError}</span>
@@ -1131,7 +1034,7 @@ export const CompanyOverviewView: React.FC = () => {
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-[#0F172A] dark:text-slate-200 mb-1">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                   Work Email Address
                 </label>
                 <input
@@ -1143,22 +1046,22 @@ export const CompanyOverviewView: React.FC = () => {
                     if (inviteError) setInviteError(null);
                   }}
                   placeholder="colleague@company.com"
-                  className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#090D16] text-xs text-[#0F172A] dark:text-white focus:outline-hidden focus:border-[#4F46E5]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#111827] text-xs text-slate-950 dark:text-white focus:outline-none focus:border-cyan-500/60"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#0F172A] dark:text-slate-200 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     Department
                   </label>
                   <select
                     value={inviteDeptId}
                     onChange={(e) => setInviteDeptId(e.target.value)}
-                    className="w-full px-2.5 py-2 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#090D16] text-xs text-[#0F172A] dark:text-white"
+                    className="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#111827] text-xs text-slate-950 dark:text-white"
                   >
                     {deptList.map((d) => (
-                      <option key={d.id} value={d.id}>
+                      <option key={d.id} value={d.id} className="bg-white dark:bg-[#0D111A]">
                         {d.name}
                       </option>
                     ))}
@@ -1166,22 +1069,26 @@ export const CompanyOverviewView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#0F172A] dark:text-slate-200 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     Role
                   </label>
                   <select
                     value={inviteRole}
                     onChange={(e) => setInviteRole(e.target.value as 'department_head' | 'employee')}
-                    className="w-full px-2.5 py-2 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#090D16] text-xs text-[#0F172A] dark:text-white"
+                    className="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#111827] text-xs text-slate-950 dark:text-white"
                   >
-                    <option value="employee">Team Member</option>
-                    <option value="department_head">Department Head</option>
+                    <option value="employee" className="bg-white dark:bg-[#0D111A]">
+                      Team Member
+                    </option>
+                    <option value="department_head" className="bg-white dark:bg-[#0D111A]">
+                      Department Head
+                    </option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#0F172A] dark:text-slate-200 mb-1">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                   Job Title (Optional)
                 </label>
                 <input
@@ -1189,12 +1096,12 @@ export const CompanyOverviewView: React.FC = () => {
                   value={inviteDesignation}
                   onChange={(e) => setInviteDesignation(e.target.value)}
                   placeholder="e.g. Operations Lead, Account Executive"
-                  className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#090D16] text-xs text-[#0F172A] dark:text-white focus:outline-hidden focus:border-[#4F46E5]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#111827] text-xs text-slate-950 dark:text-white focus:outline-none focus:border-cyan-500/60"
                 />
               </div>
 
               {generatedInviteUrl && (
-                <div className="p-3 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 space-y-1.5">
+                <div className="p-3 rounded-xl border border-emerald-200 dark:border-emerald-500/25 bg-emerald-50 dark:bg-emerald-500/10 space-y-1.5">
                   <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 block">
                     Invite Link Ready
                   </span>
@@ -1203,12 +1110,12 @@ export const CompanyOverviewView: React.FC = () => {
                       type="text"
                       readOnly
                       value={generatedInviteUrl}
-                      className="flex-1 px-2 py-1 text-[11px] font-mono rounded border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-[#090D16] text-[#0F172A] dark:text-slate-200"
+                      className="flex-1 px-2 py-1 text-[11px] font-mono rounded border border-emerald-200 dark:border-emerald-500/25 bg-white dark:bg-[#0B0F17] text-slate-900 dark:text-slate-200"
                     />
                     <button
                       type="button"
                       onClick={() => copyInviteLink(generatedInviteUrl)}
-                      className="btn-tactile-secondary px-2 py-1 rounded text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1 rounded border border-emerald-300 dark:border-emerald-500/30 text-[11px] font-semibold text-emerald-700 dark:text-emerald-200 inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Copy className="w-3 h-3" />
                       <span>Copy</span>
@@ -1221,14 +1128,14 @@ export const CompanyOverviewView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsInviteOpen(false)}
-                  className="btn-tactile-secondary px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-white/10 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.05] cursor-pointer"
                 >
                   Close
                 </button>
                 <button
                   type="submit"
                   disabled={sendingInvite}
-                  className="btn-tactile-primary px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-[#0B0F17] text-xs font-semibold cursor-pointer disabled:opacity-50"
                 >
                   {sendingInvite ? 'Sending...' : 'Send Invite'}
                 </button>

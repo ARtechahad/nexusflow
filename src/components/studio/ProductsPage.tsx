@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import {
-  NEXUSFLOW_TABS,
-  NexusFlowTabItem,
+  OPSLY_TABS,
+  OpslyTabItem,
   RD_PRODUCTS,
   RdProduct
 } from '../../data/studioData';
@@ -34,10 +34,10 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
   onNavigate,
   onOpenAuth
 }) => {
-  const [activeTabId, setActiveTabId] = useState<NexusFlowTabItem['id']>('client-portals');
+  const [activeTabId, setActiveTabId] = useState<OpslyTabItem['id']>('client-portals');
 
   const activeTab =
-    NEXUSFLOW_TABS.find((t) => t.id === activeTabId) || NEXUSFLOW_TABS[0];
+    OPSLY_TABS.find((t) => t.id === activeTabId) || OPSLY_TABS[0];
 
   const handleTabKeyDown = (
     e: React.KeyboardEvent<HTMLButtonElement>,
@@ -45,31 +45,23 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
   ) => {
     let nextIndex = index;
     if (e.key === 'ArrowRight') {
-      nextIndex = (index + 1) % NEXUSFLOW_TABS.length;
+      nextIndex = (index + 1) % OPSLY_TABS.length;
     } else if (e.key === 'ArrowLeft') {
-      nextIndex = (index - 1 + NEXUSFLOW_TABS.length) % NEXUSFLOW_TABS.length;
+      nextIndex = (index - 1 + OPSLY_TABS.length) % OPSLY_TABS.length;
     } else if (e.key === 'Home') {
       nextIndex = 0;
     } else if (e.key === 'End') {
-      nextIndex = NEXUSFLOW_TABS.length - 1;
+      nextIndex = OPSLY_TABS.length - 1;
     } else {
       return;
     }
 
     e.preventDefault();
-    const nextTab = NEXUSFLOW_TABS[nextIndex];
+    const nextTab = OPSLY_TABS[nextIndex];
     setActiveTabId(nextTab.id);
     if (typeof document !== 'undefined') {
-      const nextEl = document.getElementById(`nexusflow-tab-${nextTab.id}`);
+      const nextEl = document.getElementById(`opsly-tab-${nextTab.id}`);
       nextEl?.focus();
-    }
-  };
-
-  const handleLaunchNexusFlow = () => {
-    if (onOpenAuth) {
-      onOpenAuth('signup');
-    } else {
-      onNavigate('/signup');
     }
   };
 
@@ -90,13 +82,13 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
               Products
             </h1>
             <p className="text-[16px] sm:text-[17px] leading-[1.6] text-slate-600 dark:text-slate-300">
-              ALM Nexus builds its own software alongside client work. NexusFlow is the first release.
+              ALM Nexus builds its own software alongside client work. Opsly is our standalone company operations &amp; client workspace OS.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Featured product: NexusFlow */}
+      {/* Featured product: Opsly */}
       <section className="py-16 md:py-24 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="max-w-[68ch] space-y-3">
@@ -104,29 +96,29 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
               Featured product
             </p>
             <h2 className="text-[24px] sm:text-[28px] lg:text-[32px] font-bold tracking-[-0.02em] leading-[1.2] text-slate-900 dark:text-white">
-              NexusFlow
+              Opsly
             </h2>
             <p className="text-[16px] sm:text-[17px] leading-[1.6] text-slate-600 dark:text-slate-300">
-              Multi-tenant operations workspace for agencies and B2B teams running client delivery, deal pipelines, and outbound email under one roof.
+              Standalone multi-tenant workspace OS for agencies and B2B teams running isolated client portals, deal pipelines, and outbound email under one roof.
             </p>
           </div>
 
           <div className="rounded-[8px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] overflow-hidden">
             <div
               role="tablist"
-              aria-label="NexusFlow modules"
+              aria-label="Opsly modules"
               className="flex flex-wrap border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D131F]"
             >
-              {NEXUSFLOW_TABS.map((tab, idx) => {
+              {OPSLY_TABS.map((tab, idx) => {
                 const isSelected = tab.id === activeTab.id;
                 return (
                   <button
                     key={tab.id}
-                    id={`nexusflow-tab-${tab.id}`}
+                    id={`opsly-tab-${tab.id}`}
                     type="button"
                     role="tab"
                     aria-selected={isSelected}
-                    aria-controls={`nexusflow-panel-${tab.id}`}
+                    aria-controls={`opsly-panel-${tab.id}`}
                     tabIndex={isSelected ? 0 : -1}
                     onClick={() => setActiveTabId(tab.id)}
                     onKeyDown={(e) => handleTabKeyDown(e, idx)}
@@ -143,9 +135,9 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
             </div>
 
             <div
-              id={`nexusflow-panel-${activeTab.id}`}
+              id={`opsly-panel-${activeTab.id}`}
               role="tabpanel"
-              aria-labelledby={`nexusflow-tab-${activeTab.id}`}
+              aria-labelledby={`opsly-tab-${activeTab.id}`}
               className="p-6 sm:p-8 space-y-6"
             >
               <p className="text-[16px] sm:text-[17px] leading-[1.6] text-slate-700 dark:text-slate-200 max-w-[68ch]">
@@ -153,13 +145,15 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={handleLaunchNexusFlow}
-                  className="px-5 py-2.5 rounded-[6px] text-sm font-medium bg-[var(--accent)] hover:bg-[#1D4ED8] text-white transition-colors cursor-pointer"
+                <a
+                  href="/opsly"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[6px] text-sm font-medium bg-[var(--accent)] hover:bg-[#1D4ED8] text-white transition-colors whitespace-nowrap"
                 >
-                  Launch NexusFlow
-                </button>
+                  <span>Launch Opsly</span>
+                  <ArrowUpRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                </a>
 
                 <button
                   type="button"

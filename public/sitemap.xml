@@ -1,10 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://almnexus.tech/</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://almnexus.tech/favicon-96x96.png</image:loc>
+      <image:title>ALM Nexus Favicon</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://almnexus.tech/apple-touch-icon.png</image:loc>
+      <image:title>ALM Nexus Apple Touch Icon</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://almnexus.tech/services</loc>
@@ -44,8 +53,14 @@
   </url>
   <url>
     <loc>https://almnexus.tech/products</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://almnexus.tech/opsly</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>

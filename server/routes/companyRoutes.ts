@@ -18,6 +18,7 @@ import {
 } from '../middlewares/auth';
 import { resendService, DEFAULT_EMAIL_FROM } from '../services/resendService';
 import { realtimeEngine } from '../services/realtimeEngine';
+import { analyzeWebsiteUrl } from '../services/websiteAnalyzerService';
 
 export const companyRouter = Router();
 export const invitePublicRouter = Router();
@@ -119,6 +120,29 @@ companyRouter.get('/', requireAuth, (req: AuthenticatedRequest, res: Response) =
     memberships: summary.memberships,
     pendingInvites: summary.pendingInvites
   });
+});
+
+companyRouter.post('/analyze-website', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+  const rawUrl = typeof req.body?.url === 'string' ? req.body.url.trim() : '';
+  if (!rawUrl) {
+    return res.status(400).json({
+      ok: false,
+      error: 'Please enter your company website URL.'
+    });
+  }
+
+  try {
+    const result = await analyzeWebsiteUrl(rawUrl);
+    if (!result.ok) {
+      return res.status(422).json(result);
+    }
+    return res.json(result);
+  } catch {
+    return res.status(502).json({
+      ok: false,
+      error: "Couldn't reach that site automatically — no problem, enter your details below."
+    });
+  }
 });
 
 companyRouter.post('/', requireAuth, (req: AuthenticatedRequest, res: Response) => {

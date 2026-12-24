@@ -140,18 +140,18 @@ export const NexusFlowPreviewWindow: React.FC = () => {
         </div>
 
         <div className="px-3 py-1 rounded-[4px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B0F17] text-[12px] font-mono text-slate-600 dark:text-slate-300 truncate max-w-full">
-          app.almnexus.tech / nexusflow
+          almnexus.tech / opsly
         </div>
 
         <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 hidden sm:inline">
-          Multi-Tenant Workspace
+          Standalone Workspace OS
         </span>
       </div>
 
       {/* Interactive Module Tabs */}
       <div
         role="tablist"
-        aria-label="NexusFlow workspace views"
+        aria-label="Opsly workspace views"
         className="flex flex-wrap border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B0F17]"
       >
         {PREVIEW_TABS.map((tab, idx) => {

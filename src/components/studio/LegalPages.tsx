@@ -21,7 +21,7 @@ export const PrivacyPage: React.FC = () => {
               1. Scope and controller
             </h2>
             <p>
-              ALM Nexus ({STUDIO_BRAND.domain}) is {STUDIO_BRAND.locationRemote.toLowerCase()} We operate custom software engineering services, B2B data pipelines, and the NexusFlow SaaS platform.
+              ALM Nexus ({STUDIO_BRAND.domain}) is {STUDIO_BRAND.locationRemote.toLowerCase()} We operate custom software engineering services, B2B data pipelines, and the Opsly SaaS workspace OS.
             </p>
           </div>
 
@@ -39,7 +39,7 @@ export const PrivacyPage: React.FC = () => {
               3. B2B data and client dataset isolation
             </h2>
             <p>
-              B2B research and outbound systems built for clients focus strictly on corporate roles and business domains in alignment with GDPR Article 6(1)(f), UK GDPR, and US CAN-SPAM rules. Client-commissioned datasets and NexusFlow API keys remain isolated per tenant and are never resold or shared across accounts.
+              B2B research and outbound systems built for clients focus strictly on corporate roles and business domains in alignment with GDPR Article 6(1)(f), UK GDPR, and US CAN-SPAM rules. Client-commissioned datasets and Opsly API keys remain isolated per tenant and are never resold or shared across accounts.
             </p>
           </div>
 
@@ -90,7 +90,7 @@ export const TermsPage: React.FC = () => {
               1. Engagement scope and delivery
             </h2>
             <p>
-              ALM Nexus provides web and mobile application engineering, Unity game development, AI agent and fine-tuning work, data extraction pipelines, and NexusFlow software access pursuant to mutually agreed written project scopes.
+              ALM Nexus provides web and mobile application engineering, Unity game development, AI agent and fine-tuning work, data extraction pipelines, and Opsly software access pursuant to mutually agreed written project scopes.
             </p>
           </div>
 
@@ -105,7 +105,7 @@ export const TermsPage: React.FC = () => {
 
           <div className="space-y-2">
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-              3. NexusFlow workspace responsibilities
+              3. Opsly workspace responsibilities
             </h2>
             <p>
               Workspace administrators govern departmental role-based access, team invitations, and third-party API credentials stored inside their tenant key vault.

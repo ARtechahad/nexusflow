@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Building2, ChevronDown, Check, Plus } from 'lucide-react';
+import { ChevronDown, Check, Plus } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { CompanyRole } from '../types';
+import { OpslyLogo } from './opsly/OpslyLogo';
 
 function formatCompanyRoleLabel(role?: CompanyRole): string {
   if (role === 'company_admin') return 'Owner';
@@ -26,27 +27,21 @@ export const TenantSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fals
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const activeTenantName = currentTenant?.name || 'Select Company';
+  const activeTenantName = currentTenant?.name || 'Opsly';
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className="relative shrink-0" ref={dropdownRef}>
       <button
         id="btn-company-switcher"
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`flex items-center gap-2 rounded-lg border transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-          compact
-            ? 'px-2.5 py-1.5 bg-[#F8FAFC] dark:bg-[#111827] border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-            : 'px-3 py-1.5 bg-[#F8FAFC] dark:bg-[#111827] border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-        }`}
+        className="flex items-center gap-2 h-8 px-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#111827]/80 hover:border-slate-300 dark:hover:border-white/20 transition-all cursor-pointer whitespace-nowrap shrink-0"
         title="Switch Active Company Workspace"
       >
-        <div className="w-5 h-5 rounded-md bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center justify-center font-bold text-xs shrink-0">
-          <Building2 className="w-3.5 h-3.5" />
-        </div>
+        <OpslyLogo variant="mark" size={18} />
 
         <div className="text-left min-w-0">
-          <span className="text-xs font-bold text-slate-950 dark:text-white truncate block max-w-[130px] sm:max-w-[170px]">
+          <span className="text-xs font-semibold text-slate-900 dark:text-white truncate block max-w-[120px] sm:max-w-[160px]">
             {activeTenantName}
           </span>
           {!compact && currentTenant?.myRole && (
@@ -60,7 +55,7 @@ export const TenantSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fals
       </button>
 
       {isOpen && (
-        <div className="absolute top-full mt-1.5 left-0 w-72 bg-[#FFFFFF] dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl z-50 p-2 space-y-1 animate-fadeIn">
+        <div className="absolute top-full mt-2 left-0 w-72 bg-white dark:bg-[#0D111A] border border-slate-200 dark:border-white/10 rounded-xl shadow-2xl z-50 p-2 space-y-1 animate-fadeIn">
           <div className="px-2.5 py-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
             Your Companies ({tenants.length})
           </div>

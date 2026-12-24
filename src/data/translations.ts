@@ -1,6 +1,6 @@
 export const TRANSLATIONS: Record<string, Record<string, string>> = {
   en: {
-    appTitle: 'ClientOps Suite',
+    appTitle: 'Opsly',
     tagline: 'International Client Handling & Project Operations',
     sopGuide: 'SOP Guide',
     appMaker: 'App Maker (APK)',
@@ -111,7 +111,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     testsPassed: 'تمام ٹیسٹ کامیاب'
   },
   es: {
-    appTitle: 'ClientOps Suite',
+    appTitle: 'Opsly',
     tagline: 'Gestión de Clientes Internacionales y Operaciones',
     sopGuide: 'Guía SOP',
     projects: 'Pipeline de Proyectos',
@@ -211,7 +211,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     testsPassed: 'نجحت جميع الاختبارات'
   },
   fr: {
-    appTitle: 'ClientOps Suite',
+    appTitle: 'Opsly',
     tagline: 'Guide de Gestion des Clients Internationaux et des Projets',
     sopGuide: 'Guide SOP',
     projects: 'Pipeline Clients',
@@ -261,7 +261,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     testsPassed: 'Tous les tests sont validés'
   },
   de: {
-    appTitle: 'ClientOps Suite',
+    appTitle: 'Opsly',
     tagline: 'Internationaler Kundenbetreuungs- und Projektleitfaden',
     sopGuide: 'SOP Leitfaden',
     projects: 'Kunden Pipeline',

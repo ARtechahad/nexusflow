@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="opsly-sq-bg" x1="6" y1="2" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141E33" />
+      <stop offset="55%" stop-color="#0B0F17" />
+      <stop offset="100%" stop-color="#070A10" />
+    </linearGradient>
+    <linearGradient id="opsly-sq-border" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.45" />
+      <stop offset="50%" stop-color="#64748B" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0.45" />
+    </linearGradient>
+    <linearGradient id="opsly-ring-outer" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#6366F1" />
+    </linearGradient>
+    <linearGradient id="opsly-ring-inner" x1="50" y1="14" x2="14" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BAE6FD" />
+      <stop offset="48%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#818CF8" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#opsly-sq-bg)" stroke="url(#opsly-sq-border)" stroke-width="1.5" />
+  <path d="M15.56 26.01A17.5 17.5 0 0 1 48.44 26.01" stroke="url(#opsly-ring-outer)" stroke-width="4.6" stroke-linecap="round" />
+  <path d="M48.44 37.99A17.5 17.5 0 0 1 15.56 37.99" stroke="url(#opsly-ring-outer)" stroke-width="4.6" stroke-linecap="round" />
+  <path d="M38.01 23.09A10.75 10.75 0 0 1 38.01 40.91" stroke="url(#opsly-ring-inner)" stroke-width="3.8" stroke-linecap="round" />
+  <path d="M25.99 40.91A10.75 10.75 0 0 1 25.99 23.09" stroke="url(#opsly-ring-inner)" stroke-width="3.8" stroke-linecap="round" />
+</svg>

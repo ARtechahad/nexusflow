@@ -7,6 +7,7 @@ export type PublicRoutePath =
   | '/services/data-intelligence'
   | '/services/cybersecurity'
   | '/products'
+  | '/opsly'
   | '/tools/web-data-engine'
   | '/work'
   | '/about'
@@ -23,6 +24,7 @@ export const PUBLIC_ROUTES: PublicRoutePath[] = [
   '/services/data-intelligence',
   '/services/cybersecurity',
   '/products',
+  '/opsly',
   '/tools/web-data-engine',
   '/work',
   '/about',
@@ -92,10 +94,16 @@ export const ROUTE_SEO: Record<PublicRoutePath, RouteSeoConfig> = {
     canonical: `${SITE_ORIGIN}/services/cybersecurity`
   },
   '/products': {
-    title: 'NexusFlow and Products | ALM Nexus',
+    title: 'Opsly and Products | ALM Nexus',
     description:
-      'NexusFlow multi-tenant operations platform for agencies and B2B teams, plus internal engineering tools from ALM Nexus.',
+      'Opsly multi-tenant operations workspace OS for agencies and B2B teams, plus internal engineering tools from ALM Nexus.',
     canonical: `${SITE_ORIGIN}/products`
+  },
+  '/opsly': {
+    title: 'Opsly',
+    description:
+      'Standalone multi-tenant workspace OS for agencies and B2B teams. Run isolated client portals, connected email hubs, department RBAC, deal pipelines, outbound sequences, and BYOK API key vaults.',
+    canonical: `${SITE_ORIGIN}/opsly`
   },
   '/tools/web-data-engine': {
     title: 'Free AI Web Scraper & Lead Extractor | ALM Nexus',
@@ -106,7 +114,7 @@ export const ROUTE_SEO: Record<PublicRoutePath, RouteSeoConfig> = {
   '/work': {
     title: 'Work and Case Studies | ALM Nexus',
     description:
-      'Engineering case studies across NexusFlow, Python data extraction, Unity game prototyping, and AI triage workflows.',
+      'Engineering case studies across Opsly, Python data extraction, Unity game prototyping, and AI triage workflows.',
     canonical: `${SITE_ORIGIN}/work`
   },
   '/about': {
@@ -118,19 +126,19 @@ export const ROUTE_SEO: Record<PublicRoutePath, RouteSeoConfig> = {
   '/contact': {
     title: 'Start a Project | ALM Nexus',
     description:
-      'Tell ALM Nexus what you want built across apps, Unity games, AI agents, data pipelines, or NexusFlow. Reply in 1-2 business days.',
+      'Tell ALM Nexus what you want built across apps, Unity games, AI agents, data pipelines, or Opsly. Reply in 1-2 business days.',
     canonical: `${SITE_ORIGIN}/contact`
   },
   '/privacy': {
     title: 'Privacy Policy | ALM Nexus',
     description:
-      'Privacy Policy and data handling practices for ALM Nexus client engagements and the NexusFlow workspace.',
+      'Privacy Policy and data handling practices for ALM Nexus client engagements and the Opsly workspace OS.',
     canonical: `${SITE_ORIGIN}/privacy`
   },
   '/terms': {
     title: 'Terms of Service | ALM Nexus',
     description:
-      'Terms of Service governing custom software engagements and NexusFlow usage with ALM Nexus.',
+      'Terms of Service governing custom software engagements and Opsly usage with ALM Nexus.',
     canonical: `${SITE_ORIGIN}/terms`
   }
 };
@@ -595,10 +603,10 @@ export const HOMEPAGE_INSIGHTS: HomepageInsightItem[] = [
   },
   {
     category: 'Platform Engineering',
-    title: 'Multi-tenant RBAC and encrypted BYOK vaults inside NexusFlow',
-    summary: 'Inside the architecture of our client operations, pipeline, and Resend outreach suite.',
-    href: '/work',
-    ctaLabel: 'Read case studies'
+    title: 'Multi-tenant RBAC and encrypted BYOK vaults inside Opsly',
+    summary: 'Inside the architecture of our standalone client operations, pipeline, and Resend outreach OS.',
+    href: '/opsly',
+    ctaLabel: 'Launch Opsly'
   }
 ];
 
@@ -774,13 +782,13 @@ export const SERVICES_LIST: ServiceDetail[] = [
   }
 ];
 
-export interface NexusFlowTabItem {
+export interface OpslyTabItem {
   id: 'client-portals' | 'rbac' | 'outreach' | 'deal-pipeline' | 'api-vault';
   label: string;
   body: string;
 }
 
-export const NEXUSFLOW_TABS: NexusFlowTabItem[] = [
+export const OPSLY_TABS: OpslyTabItem[] = [
   {
     id: 'client-portals',
     label: 'Client portals',
@@ -857,8 +865,8 @@ export interface WorkCaseStudy {
 
 export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
   {
-    id: 'nexusflow-platform',
-    title: 'NexusFlow — Multi-Tenant Client Portal & Outbound Engine',
+    id: 'opsly-platform',
+    title: 'Opsly — Multi-Tenant Client Portal & Outbound OS',
     status: 'Internal build',
     summary:
       'Built and deployed in production on AWS with React, TypeScript, Node.js, PostgreSQL, role-based access per department, encrypted BYOK API key vault, and Resend email dispatch.',
@@ -928,7 +936,7 @@ export const INQUIRY_CATEGORIES = [
   'AI Bot / Model Fine-Tuning',
   'Data Scraping & Lead Gen',
   'Cybersecurity & Audit',
-  'NexusFlow SaaS'
+  'Opsly SaaS'
 ] as const;
 
 export type InquiryCategory = (typeof INQUIRY_CATEGORIES)[number];

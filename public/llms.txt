@@ -16,11 +16,15 @@ ALM Nexus (`https://almnexus.tech`) is founded and led by Abdul Ahad Rana. We de
 
 - [Free AI Web Scraper & Lead Extractor](https://almnexus.tech/tools/web-data-engine): Live public tool extracting business emails, personal emails, phone numbers, WhatsApp links, social profiles, directory profiles, and structured catalogs from any public URL with instant CSV, JSON, and PDF export.
 
+## Opsly — Standalone SaaS Workspace OS
+
+- [Opsly — All-in-One Company Operations & Client Workspace OS](https://almnexus.tech/opsly): Standalone multi-tenant SaaS workspace OS built and operated by ALM Nexus. Unifies isolated Client Portals, Connected Email Hub (Resend API & custom TLS/STARTTLS SMTP), Department RBAC permission matrix, Deal Pipeline board, Outbound Sequences with SPF/DKIM/DMARC verification, and encrypted BYOK API Key Vault inside a dedicated app shell.
+
 ## Platforms, Case Studies & Agency Overview
 
 - [Engineering Services Overview](https://almnexus.tech/services): Summary of ALM Nexus engineering capabilities across Web & Mobile Apps, Unity 2D/3D Games, AI Engineering, and Data Pipelines.
-- [NexusFlow & Internal R&D Products](https://almnexus.tech/products): Multi-tenant agency operations portal featuring client workspaces, role-based access control, outbound sequences, deal pipelines, and encrypted BYOK API key storage.
-- [Case Studies & Shipped Work](https://almnexus.tech/work): Production architecture case studies covering NexusFlow, B2B property/data pipelines, Unity physics prototypes, and AI customer triage systems.
+- [Opsly & Internal R&D Products](https://almnexus.tech/products): Overview of Opsly multi-tenant operations workspace OS and internal engineering utilities.
+- [Case Studies & Shipped Work](https://almnexus.tech/work): Production architecture case studies covering Opsly, B2B property/data pipelines, Unity physics prototypes, and AI customer triage systems.
 - [About ALM Nexus](https://almnexus.tech/about): Leadership profile for founder Abdul Ahad Rana, remote delivery workflow, and engineering principles.
 - [Start a Project & Proposal Intake](https://almnexus.tech/contact): Scoped inquiry portal connecting to automated email intake (`POST /api/inquiry`), replying within 1–2 business days.
 

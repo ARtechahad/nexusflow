@@ -45,17 +45,18 @@ export const AboutPage: React.FC<StudioNavigationProps> = ({ onNavigate }) => {
                 First software product
               </h2>
               <p className="text-[16px] leading-[1.6] text-slate-600 dark:text-slate-300 max-w-[68ch]">
-                Alongside client builds, ALM Nexus develops its own SaaS tools. NexusFlow is our first release—a multi-tenant operations workspace for client portals, role-based access, deal pipelines, and outbound email.
+                Alongside client builds, ALM Nexus develops its own SaaS tools. Opsly is our standalone company operations &amp; client workspace OS for isolated client portals, role-based access, deal pipelines, and outbound email.
               </p>
               <div className="pt-2">
-                <StudioLink
-                  href="/products"
-                  onNavigate={onNavigate}
+                <a
+                  href="/opsly"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)] dark:text-blue-400 hover:underline"
                 >
-                  <span>View NexusFlow and engineering tools</span>
+                  <span>Launch Opsly Workspace OS</span>
                   <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                </StudioLink>
+                </a>
               </div>
             </div>
 

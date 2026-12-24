@@ -79,7 +79,7 @@ export const InvitedOnboardingView: React.FC = () => {
             onClick={clearInviteAndReturnHome}
             className="btn-tactile-primary w-full py-2.5 px-4 rounded-lg text-xs font-semibold cursor-pointer"
           >
-            Return to ClientOps
+            Return to Opsly
           </button>
         </div>
       </div>

@@ -1,5 +1,13 @@
 User-agent: Googlebot
 Allow: /
+Allow: /favicon-96x96.png
+Allow: /apple-touch-icon.png
+
+User-agent: Googlebot-Image
+Allow: /
+Allow: /favicon-96x96.png
+Allow: /apple-touch-icon.png
+Allow: /og-banner.png
 
 User-agent: Bingbot
 Allow: /
@@ -21,6 +29,8 @@ Allow: /
 
 User-agent: *
 Allow: /
+Allow: /favicon-96x96.png
+Allow: /apple-touch-icon.png
 Disallow: /api/
 Disallow: /engine/
 Disallow: /docs

@@ -16,6 +16,8 @@ import { AboutPage } from './AboutPage';
 import { ContactPage } from './ContactPage';
 import { WebDataEnginePage } from './WebDataEnginePage';
 import { NotFoundPage, PrivacyPage, TermsPage } from './LegalPages';
+import { OpslyApp } from '../opsly/OpslyApp';
+import { OPSLY_SEO } from '../../data/opslyData';
 
 export function normalizePathname(rawPathname: string): string {
   const pathOnly = rawPathname.split('?')[0].split('#')[0] || '/';
@@ -45,6 +47,7 @@ export const StudioWebsite: React.FC<StudioWebsiteProps> = ({
   onOpenAuth
 }) => {
   const normalizedPath = normalizePathname(currentPath);
+  const isOpsly = normalizedPath === '/opsly';
   const isKnown = isKnownPublicRoute(normalizedPath);
 
   useEffect(() => {
@@ -56,6 +59,13 @@ export const StudioWebsite: React.FC<StudioWebsiteProps> = ({
           description: 'The requested page could not be found on almnexus.tech.',
           canonical: 'https://almnexus.tech/'
         };
+
+    const siteName = isOpsly ? OPSLY_SEO.siteName : 'ALM Nexus';
+    const imageAlt = isOpsly
+      ? OPSLY_SEO.imageAlt
+      : 'ALM Nexus — AI, Web & Mobile Software Engineering Agency';
+    const iconHref = isOpsly ? OPSLY_SEO.favicon : '/favicon-96x96.png';
+    const iconType = isOpsly ? 'image/svg+xml' : 'image/png';
 
     document.title = seo.title;
 
@@ -70,27 +80,19 @@ export const StudioWebsite: React.FC<StudioWebsiteProps> = ({
     };
 
     setMeta('meta[name="description"]', 'name', 'description', seo.description);
+    setMeta('meta[property="og:site_name"]', 'property', 'og:site_name', siteName);
     setMeta('meta[property="og:title"]', 'property', 'og:title', seo.title);
     setMeta('meta[property="og:description"]', 'property', 'og:description', seo.description);
     setMeta('meta[property="og:url"]', 'property', 'og:url', seo.canonical);
     setMeta('meta[property="og:image"]', 'property', 'og:image', 'https://almnexus.tech/og-banner.png');
     setMeta('meta[property="og:image:width"]', 'property', 'og:image:width', '1200');
     setMeta('meta[property="og:image:height"]', 'property', 'og:image:height', '630');
-    setMeta(
-      'meta[property="og:image:alt"]',
-      'property',
-      'og:image:alt',
-      'ALM Nexus — AI, Web & Mobile Software Engineering Agency'
-    );
+    setMeta('meta[property="og:image:alt"]', 'property', 'og:image:alt', imageAlt);
     setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', seo.title);
     setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', seo.description);
     setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', 'https://almnexus.tech/og-banner.png');
-    setMeta(
-      'meta[name="twitter:image:alt"]',
-      'name',
-      'twitter:image:alt',
-      'ALM Nexus — AI, Web & Mobile Software Engineering Agency'
-    );
+    setMeta('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', imageAlt);
+    setMeta('meta[name="apple-mobile-web-app-title"]', 'name', 'apple-mobile-web-app-title', siteName);
     setMeta(
       'meta[name="robots"]',
       'name',
@@ -101,6 +103,22 @@ export const StudioWebsite: React.FC<StudioWebsiteProps> = ({
     const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonicalEl) {
       canonicalEl.setAttribute('href', seo.canonical);
+    }
+
+    const iconEl = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (iconEl) {
+      iconEl.setAttribute('href', iconHref);
+      iconEl.setAttribute('type', iconType);
+      if (isOpsly) {
+        iconEl.removeAttribute('sizes');
+      } else {
+        iconEl.setAttribute('sizes', '96x96');
+      }
+    }
+
+    const shortcutIconEl = document.querySelector<HTMLLinkElement>('link[rel="shortcut icon"]');
+    if (shortcutIconEl) {
+      shortcutIconEl.setAttribute('href', iconHref);
     }
 
     const existingJsonLd = document.querySelectorAll<HTMLScriptElement>(
@@ -115,7 +133,12 @@ export const StudioWebsite: React.FC<StudioWebsiteProps> = ({
       script.textContent = JSON.stringify(schemaObj);
       document.head.appendChild(script);
     });
-  }, [isKnown, normalizedPath]);
+  }, [isKnown, isOpsly, normalizedPath]);
+
+  // Completely isolated standalone SaaS environment — strips ALM Nexus navbar, footer, and chrome
+  if (isOpsly) {
+    return <OpslyApp onNavigate={onNavigate} onOpenAuth={onOpenAuth} />;
+  }
 
   const renderPage = () => {
     switch (normalizedPath) {

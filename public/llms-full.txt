@@ -21,7 +21,7 @@ ALM Nexus is a custom software engineering and AI automation agency focused on s
 
 - **Mobile Engineering:** Flutter (Dart), React Native (TypeScript), Expo Cross-Platform (OTA updates), Native iOS (SwiftUI), Native Android (Kotlin), APNs/FCM push notifications, Stripe & in-app subscriptions, WebSocket real-time chat.
 - **Web & SaaS Engineering:** Next.js, React, TypeScript, Vite, Tailwind CSS, Node.js, Express SSR, Python FastAPI, PostgreSQL, MongoDB, multi-tenant row/organization isolation, Role-Based Access Control (RBAC), Stripe billing, Resend & SMTP transactional infrastructure.
-- **AI Agents & Automation:** Retrieval-Augmented Generation (RAG) with source citations, pgvector, Qdrant, OpenAI/Anthropic/Gemini APIs, Private Self-Hosted Open-Weight LLMs (vLLM, Ollama inside dedicated VPC), Hybrid PII-redaction pipelines, n8n webhook orchestrations, CRM triage & sync (HubSpot, Pipedrive, NexusFlow).
+- **AI Agents & Automation:** Retrieval-Augmented Generation (RAG) with source citations, pgvector, Qdrant, OpenAI/Anthropic/Gemini APIs, Private Self-Hosted Open-Weight LLMs (vLLM, Ollama inside dedicated VPC), Hybrid PII-redaction pipelines, n8n webhook orchestrations, CRM triage & sync (HubSpot, Pipedrive, Opsly).
 - **Data Engineering & Web Scraping:** Python FastAPI async workers, HTTPX/BeautifulSoup fast parsing, Playwright headless Chromium dynamic JavaScript/SPA rendering, entity resolution & deduplication, DNS MX & live SMTP mailbox verification, CSV/JSON/PDF/REST/PostgreSQL delivery.
 - **Cybersecurity & Auditing:** Manual Grey-Box Web & API Penetration Testing, Black-Box External Attack Surface Testing, OWASP Top 10 & API Security Top 10 (BOLA/IDOR, JWT tampering, RBAC bypass, SSRF, XSS, SQLi), Source Code Reviews (SAST), Cloud & Linux Server Hardening (SSH, IAM, VPC, Nginx TLS), CVSS v3.1 reporting + free 30-day remediation re-testing.
 - **Game Prototyping:** Unity 2D/3D, C#, custom rigidbody/physics systems, deterministic state machines.
@@ -90,19 +90,33 @@ ALM Nexus is a custom software engineering and AI automation agency focused on s
 
 ---
 
-## 5. Shipped Products & Representative Case Studies
+## 5. Opsly — Standalone Company Operations & Client Workspace OS
 
-- **NexusFlow** (`https://almnexus.tech/products`): Multi-tenant operations platform for agencies featuring isolated client portals, department RBAC permissions, Resend/SMTP outreach sequences, structured deal pipelines, and encrypted BYOK API key vaults.
+- Canonical URL: https://almnexus.tech/opsly (legacy `/nexusflow` redirects 301 to `/opsly`)
+- Product Overview: Opsly is a standalone multi-tenant SaaS workspace OS engineered and operated by ALM Nexus for agencies, consultancies, and B2B operations teams.
+- Core Modules:
+  1. **Isolated Client Portals:** Scoped client workspaces tracking project milestones, artifact handoffs, and review statuses without shared spreadsheets.
+  2. **Connected Email Hub:** Unified inbox supporting verified Resend API domains and dedicated TLS/STARTTLS SMTP mailboxes with reply threading and SPF/DKIM/DMARC verification.
+  3. **Department RBAC:** Granular permission matrix separating Executive, Engineering, Data Ops, and Outbound teams across workspace modules.
+  4. **Deal Pipeline:** Structured Kanban board tracking opportunities across Intake, Scoped, Active Sprint, and Delivered stages.
+  5. **Outbound Sequences:** Multi-step follow-up automation tied to authenticated sending domains and webhook reply sync.
+  6. **BYOK API Key Vault:** Tenant-isolated storage for provider credentials (Resend, OpenAI, Apollo, Stripe, custom SMTP) with rotation controls.
+
+---
+
+## 6. Shipped Products & Representative Case Studies
+
+- **Opsly** (`https://almnexus.tech/opsly` & `https://almnexus.tech/products`): Standalone multi-tenant operations workspace OS for agencies featuring isolated client portals, department RBAC permissions, Resend/SMTP outreach sequences, structured deal pipelines, and encrypted BYOK API key vaults.
 - **Real Estate & B2B Data Extraction Pipeline** (`https://almnexus.tech/work`): Scheduled Python extractors with entity resolution, live MX/SMTP mailbox verification, and PostgreSQL/CSV delivery.
 - **3D Puzzle-Action Game Prototype** (`https://almnexus.tech/work`): Unity C# physics controller, deterministic state machines, and cross-platform builds.
 - **AI Workflow & Customer Triage Automation** (`https://almnexus.tech/work`): LLM intent classification and deterministic webhook CRM routing.
 
 ---
 
-## 6. Contact & Project Inquiry Endpoint
+## 7. Contact & Project Inquiry Endpoint
 
 - Interactive Proposal Page: https://almnexus.tech/contact (supports blueprint pre-fill parameters `?category=...&service=...&blueprint=...`)
 - Backend Intake API: `POST https://almnexus.tech/api/inquiry` (dispatches confirmed notifications via Resend; typical reply in 1–2 business days)
-- Supported Inquiry Categories: `Web / Mobile App`, `Unity Game Development`, `AI Bot / Model Fine-Tuning`, `Data Scraping & Lead Gen`, `Cybersecurity & Audit`, `NexusFlow SaaS`
+- Supported Inquiry Categories: `Web / Mobile App`, `Unity Game Development`, `AI Bot / Model Fine-Tuning`, `Data Scraping & Lead Gen`, `Cybersecurity & Audit`, `Opsly SaaS`
 - Direct Email: `contact@almnexus.tech` | Founder Direct: `ahad@almnexus.tech`
 - Social Profiles: LinkedIn (`https://www.linkedin.com/company/almnexus/`), GitHub (`https://github.com/ARtechahad`), X (`https://x.com/almnexus50408`), Instagram (`https://www.instagram.com/almnexus/`).
