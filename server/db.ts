@@ -240,7 +240,13 @@ export const INITIAL_DB = {
   // PHASE 8: REAL BUSINESS EMAIL OUTREACH (SMTP & RESEND)
   emailAccounts: [] as any[],
   emailCampaigns: [] as any[],
-  emailDeliveryLogs: [] as any[]
+  emailDeliveryLogs: [] as any[],
+
+  // PHASE 9: COMPLIANT LINKEDIN SYNC (HUMAN-IN-THE-LOOP)
+  linkedinProspects: [] as any[],
+  linkedinOutreachActivities: [] as any[],
+  linkedinOutreachTasks: [] as any[],
+  linkedinLeadEvents: [] as any[]
 };
 
 // Database read/write helpers with PostgreSQL & atomic fallback
@@ -275,6 +281,10 @@ export function readDB(): any {
   if (!Array.isArray(parsed.emailAccounts)) parsed.emailAccounts = [];
   if (!Array.isArray(parsed.emailCampaigns)) parsed.emailCampaigns = [];
   if (!Array.isArray(parsed.emailDeliveryLogs)) parsed.emailDeliveryLogs = [];
+  if (!Array.isArray(parsed.linkedinProspects)) parsed.linkedinProspects = [];
+  if (!Array.isArray(parsed.linkedinOutreachActivities)) parsed.linkedinOutreachActivities = [];
+  if (!Array.isArray(parsed.linkedinOutreachTasks)) parsed.linkedinOutreachTasks = [];
+  if (!Array.isArray(parsed.linkedinLeadEvents)) parsed.linkedinLeadEvents = [];
   return parsed;
 }
 

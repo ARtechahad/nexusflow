@@ -5,6 +5,8 @@ import { TopHeader } from './components/TopHeader';
 import { ProjectsPipeline } from './components/ProjectsPipeline';
 import { SOPGuideView } from './components/SOPGuideView';
 import { EmailOutreachView } from './components/EmailOutreachView';
+import { LinkedInSyncView } from './components/LinkedInSyncView';
+import { WebDataEngineView } from './components/WebDataEngineView';
 import { CompanyOverviewView } from './components/CompanyOverviewView';
 import { UnifiedInboxView } from './components/UnifiedInboxView';
 import { DashboardAnalytics } from './components/DashboardAnalytics';
@@ -383,6 +385,26 @@ const AppContent: React.FC = () => {
             moduleName="Email Outreach"
           >
             <EmailOutreachView />
+          </RoleRouteGuard>
+        );
+      case 'linkedin_sync':
+        return (
+          <RoleRouteGuard
+            allowedCompanyRoles={['company_admin', 'department_head', 'employee']}
+            requiredModule="email_hub"
+            moduleName="LinkedIn Sync"
+          >
+            <LinkedInSyncView />
+          </RoleRouteGuard>
+        );
+      case 'web_data_engine':
+        return (
+          <RoleRouteGuard
+            allowedCompanyRoles={['company_admin', 'department_head', 'employee']}
+            requiredModule="email_hub"
+            moduleName="Web Data Engine"
+          >
+            <WebDataEngineView />
           </RoleRouteGuard>
         );
       case 'analytics':

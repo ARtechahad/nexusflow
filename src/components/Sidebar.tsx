@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   Kanban,
   Inbox,
   Send,
+  Linkedin,
   BarChart3,
   Coins,
   MessageSquare,
@@ -19,6 +20,7 @@ import {
   User,
   PanelLeftClose,
   PanelLeftOpen,
+  Radar,
   X
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -64,6 +66,43 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, setMobileOpen }) =
     sidebarCollapsed,
     setSidebarCollapsed
   } = useApp();
+
+  const backdropRef = useRef<HTMLDivElement | null>(null);
+
+  // Lock background page scroll while mobile sidebar drawer is open
+  useEffect(() => {
+    if (!mobileOpen || typeof document === 'undefined') return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverscroll = document.documentElement.style.overscrollBehavior;
+
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overscrollBehavior = 'none';
+
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overscrollBehavior = prevHtmlOverscroll;
+    };
+  }, [mobileOpen]);
+
+  // Prevent touch/wheel scroll events on backdrop from passing through to background page
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const el = backdropRef.current;
+    if (!el) return;
+
+    const blockScroll = (e: Event) => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
+    el.addEventListener('wheel', blockScroll, { passive: false });
+    el.addEventListener('touchmove', blockScroll, { passive: false });
+
+    return () => {
+      el.removeEventListener('wheel', blockScroll);
+      el.removeEventListener('touchmove', blockScroll);
+    };
+  }, [mobileOpen]);
 
   const effectiveCompanyRole: CompanyRole = companyRole || 'employee';
   const isOwner = effectiveCompanyRole === 'company_admin';
@@ -133,6 +172,24 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, setMobileOpen }) =
           label: 'Email Outreach',
           icon: Send,
           visible: outreachVisible
+        },
+        {
+          id: 'linkedin_sync',
+          label: 'LinkedIn Sync',
+          icon: Linkedin,
+          visible: isOwner
+            ? settings?.enableLinkedInSync !== false
+            : settings?.enableLinkedInSync !== false &&
+              hasModuleAccess(effectiveCompanyRole, 'email_hub', activeDept, departments)
+        },
+        {
+          id: 'web_data_engine',
+          label: 'Web Data Engine',
+          icon: Radar,
+          visible: isOwner
+            ? settings?.enableWebDataEngine !== false
+            : settings?.enableWebDataEngine !== false &&
+              hasModuleAccess(effectiveCompanyRole, 'email_hub', activeDept, departments)
         },
         {
           id: 'inbox',
@@ -209,20 +266,22 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, setMobileOpen }) =
     <>
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs lg:hidden"
+          ref={backdropRef}
+          aria-hidden="true"
+          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs touch-none overscroll-none lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
 
       <aside
         id="app-left-sidebar"
-        className={`fixed top-0 left-0 bottom-0 z-50 flex flex-col justify-between transition-all duration-200 ease-in-out border-r
+        className={`fixed top-0 left-0 bottom-0 h-dvh max-h-dvh z-50 flex flex-col overflow-hidden overscroll-contain transition-all duration-200 ease-in-out border-r
           ${mobileOpen ? 'translate-x-0 w-60' : '-translate-x-full lg:translate-x-0'}
           ${sidebarCollapsed ? 'lg:w-16' : 'lg:w-60'}
           bg-white dark:bg-[#0D111A] border-slate-200 dark:border-white/10 shadow-lg lg:shadow-none`}
       >
         {/* Top: Opsly Logo & Company Identity */}
-        <div className="border-b border-slate-200 dark:border-white/10">
+        <div className="shrink-0 border-b border-slate-200 dark:border-white/10">
           <div className={`h-14 px-3.5 flex items-center ${isCollapsedDesktop ? 'justify-center' : 'justify-between'}`}>
             {!isCollapsedDesktop && (
               <div
@@ -279,7 +338,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, setMobileOpen }) =
 
         {/* Optional Quick Action (only shown when Deals Pipeline optional module is turned on) */}
         {dealsPipelineVisible && (
-          <div className={`px-2.5 pt-2.5 pb-1 ${isCollapsedDesktop ? 'flex flex-col items-center' : ''}`}>
+          <div
+            className={`shrink-0 relative z-10 px-2.5 pt-3 pb-2.5 border-b border-slate-200/70 dark:border-white/[0.06] bg-white dark:bg-[#0D111A] ${
+              isCollapsedDesktop ? 'flex flex-col items-center' : ''
+            }`}
+          >
             <button
               id="btn-sidebar-new-lead"
               type="button"
@@ -296,7 +359,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, setMobileOpen }) =
         )}
 
         {/* Progressive Role & Department-Filtered Navigation */}
-        <nav className="px-2.5 py-2 flex-1 overflow-y-auto space-y-3">
+        <nav className="px-2.5 pt-2.5 pb-4 min-h-0 flex-1 overflow-y-auto overscroll-contain space-y-3">
           {navGroups.map((group) => {
             const visibleItems = group.items.filter((item) => item.visible);
             if (visibleItems.length === 0) return null;
@@ -358,7 +421,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, setMobileOpen }) =
         </nav>
 
         {/* Slim User Footer with Log Out */}
-        <div className="p-2.5 border-t border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#0B0F17]/60">
+        <div className="shrink-0 p-2.5 border-t border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#0B0F17]/60">
           {currentUser ? (
             <div className={`flex items-center ${isCollapsedDesktop ? 'justify-center' : 'justify-between gap-2'}`}>
               {!isCollapsedDesktop && (

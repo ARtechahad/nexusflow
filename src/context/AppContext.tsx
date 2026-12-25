@@ -48,6 +48,8 @@ export type AppNavTab =
   | 'pipeline'
   | 'outreach'
   | 'outreach_suite'
+  | 'linkedin_sync'
+  | 'web_data_engine'
   | 'docs'
   | 'inbox'
   | 'analytics'
@@ -115,6 +117,8 @@ interface AppContextType {
       enableClientInbox?: boolean;
       enableFinancials?: boolean;
       enableDealsPipeline?: boolean;
+      enableLinkedInSync?: boolean;
+      enableWebDataEngine?: boolean;
     }
   ) => Promise<{ success: boolean; message?: string; company?: Tenant }>;
   createDepartment: (
@@ -410,6 +414,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           'pipeline',
           'outreach',
           'outreach_suite',
+          'linkedin_sync',
+          'web_data_engine',
           'inbox',
           'analytics',
           'integrations',
@@ -552,7 +558,13 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const getTabRequiredModule = (tab: AppNavTab): DepartmentModuleKey | null => {
     if (tab === 'departmental') return 'operations';
     if (tab === 'chat') return 'chat';
-    if (tab === 'outreach' || tab === 'outreach_suite') return 'email_hub';
+    if (
+      tab === 'outreach' ||
+      tab === 'outreach_suite' ||
+      tab === 'linkedin_sync' ||
+      tab === 'web_data_engine'
+    )
+      return 'email_hub';
     if (tab === 'inbox') return 'client_inbox';
     if (tab === 'commissions' || tab === 'analytics') return 'financials';
     return null;
@@ -1096,6 +1108,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       enableClientInbox?: boolean;
       enableFinancials?: boolean;
       enableDealsPipeline?: boolean;
+      enableLinkedInSync?: boolean;
+      enableWebDataEngine?: boolean;
     }
   ): Promise<{ success: boolean; message?: string; company?: Tenant }> => {
     const token =

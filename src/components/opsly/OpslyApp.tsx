@@ -17,6 +17,7 @@ import {
   FolderKanban,
   KeyRound,
   Layers,
+  Linkedin,
   Lock,
   Mail,
   Menu,
@@ -37,6 +38,7 @@ import {
 import {
   INITIAL_OPSLY_DEALS,
   INITIAL_OPSLY_EMAILS,
+  INITIAL_OPSLY_LINKEDIN_PROSPECTS,
   INITIAL_OPSLY_RBAC,
   INITIAL_OPSLY_SEQUENCE_STEPS,
   INITIAL_OPSLY_VAULT_KEYS,
@@ -52,6 +54,8 @@ import {
   OpslyDeliverableStatus,
   OpslyDeptName,
   OpslyEmailMessage,
+  OpslyLinkedInSampleProspect,
+  OpslyLinkedInSampleStatus,
   OpslyModuleId,
   OpslyPermAction,
   OpslyPriority,
@@ -110,6 +114,13 @@ const OPSLY_MODULES: SidebarModuleDef[] = [
     shortDesc: 'Multi-step cadence & DNS',
     hint: 'Pause or resume individual cadence steps and append a new step to model your multi-touch outbound workflow.',
     icon: Workflow
+  },
+  {
+    id: 'linkedin',
+    label: 'LinkedIn Sync',
+    shortDesc: 'Compliant human-in-the-loop',
+    hint: 'Sample preview only: copy a tailored draft note, log a manual LinkedIn status, and watch auto +3d/+7d follow-ups schedule cleanly.',
+    icon: Linkedin
   },
   {
     id: 'vault',
@@ -262,6 +273,12 @@ export const OpslyApp: React.FC<OpslyAppProps> = ({ onNavigate, onOpenAuth }) =>
   const [activeModule, setActiveModule] = useState<OpslyModuleId>('portals');
   const [openFaqIndex, setOpenFaqIndex] = useState<number>(0);
 
+  // Module: LinkedIn Sync Sandbox Preview state (local sample data only)
+  const [sandboxLinkedIn, setSandboxLinkedIn] = useState<OpslyLinkedInSampleProspect[]>(
+    INITIAL_OPSLY_LINKEDIN_PROSPECTS
+  );
+  const [copiedLiId, setCopiedLiId] = useState<string | null>(null);
+
   // Toast feedback inside sandbox
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -276,6 +293,47 @@ export const OpslyApp: React.FC<OpslyAppProps> = ({ onNavigate, onOpenAuth }) =>
       toastTimerRef.current = null;
     }, 2800);
   }, []);
+
+  const handleSandboxLinkedInStatus = useCallback(
+    (id: string, nextStatus: OpslyLinkedInSampleStatus) => {
+      setSandboxLinkedIn((prev) =>
+        prev.map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                status: nextStatus,
+                nextFollowUp:
+                  nextStatus === 'Connect Sent'
+                    ? 'Auto-scheduled: +3d & +7d follow-ups'
+                    : nextStatus === 'Connected'
+                      ? 'Ready for DM draft'
+                      : nextStatus === 'Replied' || nextStatus === 'Call Booked'
+                        ? 'Handed off to Deals / Email'
+                        : undefined
+              }
+            : item
+        )
+      );
+      showToast(`Sandbox preview updated: ${nextStatus}`);
+    },
+    [showToast]
+  );
+
+  const handleSandboxCopyLinkedIn = useCallback(
+    async (item: OpslyLinkedInSampleProspect) => {
+      try {
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(item.note);
+        }
+        setCopiedLiId(item.id);
+        setTimeout(() => setCopiedLiId((prev) => (prev === item.id ? null : prev)), 2000);
+      } catch {
+        // Fallback toast only
+      }
+      showToast(`Copied sample note for ${item.name}`);
+    },
+    [showToast]
+  );
 
   useEffect(() => {
     return () => {
@@ -2161,6 +2219,117 @@ export const OpslyApp: React.FC<OpslyAppProps> = ({ onNavigate, onOpenAuth }) =>
                             </div>
                           );
                         })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* MODULE 7: LINKEDIN SYNC (SANDBOX PREVIEW) */}
+                  {activeModule === 'linkedin' && (
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/[0.08]">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-semibold text-emerald-300">
+                            <ShieldCheck className="w-3.5 h-3.5" />
+                            <span>100% Compliant &middot; Human-in-the-Loop</span>
+                          </span>
+                          <span className="text-[11px] text-cyan-200/90 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded-md">
+                            Sandbox sample data · edits stay local
+                          </span>
+                        </div>
+                        <span className="text-xs font-mono tabular-nums text-slate-400">
+                          Queue {sandboxLinkedIn.filter((p) => p.status !== 'New').length}/12
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="p-3 rounded-xl bg-[#111722] border border-white/[0.08]">
+                          <div className="text-[11px] text-slate-400">Connected</div>
+                          <div className="font-display text-xl font-bold text-white tabular-nums mt-0.5">
+                            {sandboxLinkedIn.filter((p) => ['Connected', 'Replied', 'Call Booked'].includes(p.status)).length}
+                          </div>
+                        </div>
+                        <div className="p-3 rounded-xl bg-[#111722] border border-white/[0.08]">
+                          <div className="text-[11px] text-slate-400">Replied</div>
+                          <div className="font-display text-xl font-bold text-white tabular-nums mt-0.5">
+                            {sandboxLinkedIn.filter((p) => ['Replied', 'Call Booked'].includes(p.status)).length}
+                          </div>
+                        </div>
+                        <div className="p-3 rounded-xl bg-[#111722] border border-white/[0.08]">
+                          <div className="text-[11px] text-slate-400">Calls Booked</div>
+                          <div className="font-display text-xl font-bold text-white tabular-nums mt-0.5">
+                            {sandboxLinkedIn.filter((p) => p.status === 'Call Booked').length}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        {sandboxLinkedIn.map((item) => (
+                          <div
+                            key={item.id}
+                            className="p-4 rounded-xl bg-[#111722] border border-white/[0.08] space-y-3"
+                          >
+                            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                              <div className="space-y-0.5 min-w-0">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="font-semibold text-sm text-white">{item.name}</span>
+                                  <span className="text-[11px] px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-cyan-200">
+                                    {item.status}
+                                  </span>
+                                </div>
+                                <p className="text-xs text-slate-400">
+                                  {item.role} &middot; {item.company} &middot; {item.segment} &middot;{' '}
+                                  <span className="font-mono tabular-nums text-slate-200">
+                                    Fit {item.fitScore}/100
+                                  </span>
+                                </p>
+                                <p className="text-xs text-cyan-300/90">Signal: {item.signal}</p>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => handleSandboxCopyLinkedIn(item)}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600/90 hover:bg-sky-500 text-xs font-semibold text-white transition shrink-0 whitespace-nowrap"
+                              >
+                                {copiedLiId === item.id ? (
+                                  <Check className="w-3.5 h-3.5" />
+                                ) : (
+                                  <Copy className="w-3.5 h-3.5" />
+                                )}
+                                <span>{copiedLiId === item.id ? 'Copied Note' : 'Copy Sample Note'}</span>
+                              </button>
+                            </div>
+
+                            <div className="text-xs text-slate-300 bg-[#0B0F17] border border-white/[0.06] rounded-lg px-3 py-2 leading-relaxed">
+                              {item.note}
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {(['Connect Sent', 'Connected', 'Replied', 'Call Booked'] as OpslyLinkedInSampleStatus[]).map(
+                                  (st) => (
+                                    <button
+                                      key={st}
+                                      type="button"
+                                      onClick={() => handleSandboxLinkedInStatus(item.id, st)}
+                                      className={`px-2.5 py-1 rounded-md border text-[11px] font-medium transition ${
+                                        item.status === st
+                                          ? 'bg-cyan-500/15 border-cyan-500/35 text-cyan-200'
+                                          : 'border-white/10 text-slate-300 hover:bg-white/[0.06]'
+                                      }`}
+                                    >
+                                      {st}
+                                    </button>
+                                  )
+                                )}
+                              </div>
+                              {item.nextFollowUp && (
+                                <span className="text-[11px] font-mono text-emerald-300/90">
+                                  {item.nextFollowUp}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   )}

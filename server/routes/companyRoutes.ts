@@ -360,6 +360,8 @@ companyRouter.put('/:companyId', requireCompanyRole(['company_admin']), (req: Au
       enableClientInbox: false,
       enableFinancials: false,
       enableDealsPipeline: false,
+      enableLinkedInSync: true,
+      enableWebDataEngine: true,
       ...(current.settings || {}),
       ...(updates.settings || {})
     },
@@ -484,6 +486,8 @@ companyRouter.get('/:companyId/overview', requireCompanyAccess, (req: Authentica
         enableClientInbox: false,
         enableFinancials: false,
         enableDealsPipeline: false,
+        enableLinkedInSync: true,
+        enableWebDataEngine: true,
         ...(company.settings || {})
       },
       createdAt: company.createdAt

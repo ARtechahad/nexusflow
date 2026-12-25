@@ -195,6 +195,8 @@ export interface TenantSettings {
   enableClientInbox?: boolean;
   enableFinancials?: boolean;
   enableDealsPipeline?: boolean;
+  enableLinkedInSync?: boolean;
+  enableWebDataEngine?: boolean;
 }
 
 export interface ConnectedEmailAccount {

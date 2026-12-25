@@ -64,6 +64,10 @@ import { emailRouter } from './server/services/emailEngine';
 import { gtmToolsRouter } from './server/routes/gtmToolsRoutes';
 import { checkoutRouter } from './server/routes/checkoutRoutes';
 import { emailOutreachRouter } from './server/routes/emailOutreachRoutes';
+import { linkedinSyncRouter } from './server/routes/linkedinSyncRoutes';
+import { ensureLinkedInSyncSchema } from './server/services/linkedinSyncDb';
+import { webDataEngineRouter } from './server/routes/webDataEngineRoutes';
+import { ensureWebDataEngineSchema } from './server/services/webDataEngineDb';
 import publicRouter from './server/routes/publicRoutes';
 
 // Outreach Suite Module
@@ -254,6 +258,8 @@ app.use('/api/offline', offlineSyncRouter);
 app.use('/api/email', emailRouter);
 app.use('/api/emails', emailRouter);
 app.use('/api/email-outreach', emailOutreachRouter);
+app.use('/api/linkedin-sync', linkedinSyncRouter);
+app.use('/api/web-data-engine', webDataEngineRouter);
 
 // Universal Webhooks Subscription Engine
 app.use('/api/webhooks/v2', universalWebhookRouter);
@@ -342,6 +348,20 @@ async function startServer() {
     await initPostgresPool();
   } catch (err: any) {
     console.warn(`[Database Engine] Initial pool setup warning: ${err.message}. Continuing with local fallback.`);
+  }
+
+  // Initialize LinkedIn Sync PostgreSQL schema when available (non-blocking)
+  try {
+    await ensureLinkedInSyncSchema();
+  } catch (liErr: any) {
+    logger.warn(`LinkedIn Sync schema init warning: ${liErr?.message}`, { context: 'LinkedInSync' });
+  }
+
+  // Initialize Web Data Engine PostgreSQL schema when available (non-blocking)
+  try {
+    await ensureWebDataEngineSchema();
+  } catch (wdeErr: any) {
+    logger.warn(`Web Data Engine schema init warning: ${wdeErr?.message}`, { context: 'WebDataEngine' });
   }
 
   // Initialize Outreach Suite schema & background queue worker when PostgreSQL is available

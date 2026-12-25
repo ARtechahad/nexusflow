@@ -98,6 +98,7 @@ export type OpslyModuleId =
   | 'rbac'
   | 'pipeline'
   | 'sequences'
+  | 'linkedin'
   | 'vault';
 
 export type OpslyPriority = 'High' | 'Medium' | 'Low';
@@ -619,3 +620,66 @@ export const OPSLY_HOW_IT_WORKS = [
     description: 'Manage client deliverables, deals, and outbound sequences from one command center.'
   }
 ] as const;
+
+export type OpslyLinkedInSampleStatus =
+  | 'New'
+  | 'Connect Sent'
+  | 'Connected'
+  | 'Replied'
+  | 'Call Booked';
+
+export interface OpslyLinkedInSampleProspect {
+  id: string;
+  name: string;
+  role: string;
+  company: string;
+  segment: string;
+  fitScore: number;
+  signal: string;
+  note: string;
+  linkedinUrl: string;
+  status: OpslyLinkedInSampleStatus;
+  nextFollowUp?: string;
+}
+
+export const INITIAL_OPSLY_LINKEDIN_PROSPECTS: OpslyLinkedInSampleProspect[] = [
+  {
+    id: 'li-1',
+    name: 'Elena Rostova',
+    role: 'VP of Operations',
+    company: 'Northstar Commerce',
+    segment: 'B2B SaaS',
+    fitScore: 94,
+    signal: 'Hiring 2 client delivery managers and consolidating agency portals',
+    note: 'Hi Elena — noticed Northstar is scaling client delivery ops this quarter. Always glad to connect with operators building isolated multi-client workflows.',
+    linkedinUrl: 'https://www.linkedin.com',
+    status: 'New'
+  },
+  {
+    id: 'li-2',
+    name: 'Marcus Sterling',
+    role: 'Head of Growth',
+    company: 'Meridian Data Labs',
+    segment: 'Data Ops',
+    fitScore: 89,
+    signal: 'Posted about SPF/DKIM hygiene and pairing LinkedIn with email',
+    note: 'Hi Marcus — enjoyed your breakdown on pairing domain warm-up with manual LinkedIn touches. Happy to connect and compare notes.',
+    linkedinUrl: 'https://www.linkedin.com',
+    status: 'Connect Sent',
+    nextFollowUp: 'Follow-up (+3d)'
+  },
+  {
+    id: 'li-3',
+    name: 'Claire Donovan',
+    role: 'Chief of Staff',
+    company: 'Helios Pay',
+    segment: 'Fintech',
+    fitScore: 84,
+    signal: 'Preparing Q1 vendor security & BYOK vault review',
+    note: 'Thanks for connecting, Claire! Happy to share how Opsly keeps API keys and client threads strictly isolated per tenant if useful.',
+    linkedinUrl: 'https://www.linkedin.com',
+    status: 'Connected',
+    nextFollowUp: 'Follow-up (+7d)'
+  }
+];
+
